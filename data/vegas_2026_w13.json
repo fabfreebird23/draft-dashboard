@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 13,
-  "published": "2026-12-01T09:53",
+  "published": "2026-12-01T10:53",
   "players": {
     "Matthew Stafford|LAR": {
       "name": "Matthew Stafford",
@@ -94,7 +94,7 @@
       "team": "LAR",
       "lines": {
         "rush_yd": {
-          "line": 74.5,
+          "line": 71.5,
           "over": "-115",
           "under": "-115"
         },
@@ -114,10 +114,10 @@
         }
       },
       "exp": {
-        "rush_yd": 74.5,
+        "rush_yd": 71.5,
         "rec": 2.45,
         "rec_yd": 16.48,
-        "td": 0.632
+        "td": 0.633
       }
     },
     "Emmett Johnson|KC": {
@@ -156,9 +156,9 @@
       "team": "KC",
       "lines": {
         "rush_yd": {
-          "line": 64.5,
-          "over": "-110",
-          "under": "-120"
+          "line": 65.5,
+          "over": "-115",
+          "under": "-115"
         },
         "rec": {
           "line": 2.5,
@@ -167,8 +167,8 @@
         },
         "rec_yd": {
           "line": 17.5,
-          "over": "-115",
-          "under": "-115"
+          "over": "-110",
+          "under": "-120"
         },
         "td": {
           "price": "-122",
@@ -176,10 +176,10 @@
         }
       },
       "exp": {
-        "rush_yd": 64.43,
+        "rush_yd": 65.5,
         "rec": 2.53,
-        "rec_yd": 17.5,
-        "td": 0.622
+        "rec_yd": 17.48,
+        "td": 0.623
       }
     },
     "Kyren Williams|LAR": {
@@ -187,7 +187,7 @@
       "team": "LAR",
       "lines": {
         "rush_yd": {
-          "line": 38.5,
+          "line": 40.5,
           "over": "-110",
           "under": "-120"
         },
@@ -207,7 +207,7 @@
         }
       },
       "exp": {
-        "rush_yd": 38.46,
+        "rush_yd": 40.46,
         "rec": 3.48,
         "rec_yd": 18.5,
         "td": 0.409
@@ -238,6 +238,31 @@
         "td": 0.12
       }
     },
+    "Cyrus Allen|KC": {
+      "name": "Cyrus Allen",
+      "team": "KC",
+      "lines": {
+        "rec": {
+          "line": 1.5,
+          "over": "+145",
+          "under": "-190"
+        },
+        "rec_yd": {
+          "line": 13.5,
+          "over": "-120",
+          "under": "-110"
+        },
+        "td": {
+          "price": "+800",
+          "prob": 0.1111111111111111
+        }
+      },
+      "exp": {
+        "rec": 1.38,
+        "rec_yd": 13.51,
+        "td": 0.092
+      }
+    },
     "Josh Downs|KC": {
       "name": "Josh Downs",
       "team": "KC",
@@ -253,14 +278,14 @@
           "under": "-115"
         },
         "td": {
-          "price": "+290",
-          "prob": 0.2564102564102564
+          "price": "+285",
+          "prob": 0.2597402597402597
         }
       },
       "exp": {
         "rec": 3.44,
         "rec_yd": 34.5,
-        "td": 0.231
+        "td": 0.235
       }
     },
     "Konata Mumpfield|LAR": {
@@ -298,19 +323,19 @@
           "under": "+105"
         },
         "rec_yd": {
-          "line": 13.5,
-          "over": "-110",
-          "under": "-120"
+          "line": 12.5,
+          "over": "-120",
+          "under": "-110"
         },
         "td": {
-          "price": "+725",
-          "prob": 0.12121212121212122
+          "price": "+800",
+          "prob": 0.1111111111111111
         }
       },
       "exp": {
         "rec": 1.54,
-        "rec_yd": 13.49,
-        "td": 0.101
+        "rec_yd": 12.51,
+        "td": 0.092
       }
     },
     "Rashee Rice|KC": {
@@ -344,8 +369,8 @@
       "lines": {
         "rec": {
           "line": 4.5,
-          "over": "+105",
-          "under": "-135"
+          "over": "+115",
+          "under": "-150"
         },
         "rec_yd": {
           "line": 49.5,
@@ -358,7 +383,7 @@
         }
       },
       "exp": {
-        "rec": 4.46,
+        "rec": 4.44,
         "rec_yd": 49.5,
         "td": 0.304
       }
@@ -394,8 +419,8 @@
       "lines": {
         "rec": {
           "line": 2.5,
-          "over": "+130",
-          "under": "-170"
+          "over": "+135",
+          "under": "-180"
         },
         "rec_yd": {
           "line": 18.5,
@@ -408,9 +433,9 @@
         }
       },
       "exp": {
-        "rec": 2.41,
+        "rec": 2.4,
         "rec_yd": 18.52,
-        "td": 0.153
+        "td": 0.154
       }
     },
     "Ronnie Rivers|LAR": {
@@ -437,19 +462,6 @@
       },
       "exp": {
         "td": 0.031
-      }
-    },
-    "Cyrus Allen|KC": {
-      "name": "Cyrus Allen",
-      "team": "KC",
-      "lines": {
-        "td": {
-          "price": "+825",
-          "prob": 0.10810810810810811
-        }
-      },
-      "exp": {
-        "td": 0.089
       }
     },
     "Colby Parkinson|LAR": {
@@ -561,12 +573,12 @@
       "team": "LAR",
       "lines": {
         "td": {
-          "price": "+2200",
-          "prob": 0.043478260869565216
+          "price": "+2500",
+          "prob": 0.038461538461538464
         }
       },
       "exp": {
-        "td": 0.035
+        "td": 0.031
       }
     },
     "Joe Burrow|CIN": {
@@ -1110,8 +1122,8 @@
       "lines": {
         "rec": {
           "line": 5.5,
-          "over": "-135",
-          "under": "+105"
+          "over": "-130",
+          "under": "EVEN"
         },
         "rec_yd": {
           "line": 84.5,
@@ -1124,7 +1136,7 @@
         }
       },
       "exp": {
-        "rec": 5.54,
+        "rec": 5.53,
         "rec_yd": 84.5,
         "td": 0.513
       }
@@ -1497,8 +1509,8 @@
         },
         "pass_int": {
           "line": 0.5,
-          "over": "-160",
-          "under": "+120"
+          "over": "-145",
+          "under": "+110"
         },
         "pass_yd": {
           "line": 247.5,
@@ -1518,7 +1530,7 @@
       "exp": {
         "pass_td": 1.47,
         "pass_att": 32.43,
-        "pass_int": 0.58,
+        "pass_int": 0.55,
         "pass_yd": 247.5,
         "rush_yd": 10.5,
         "td": 0.139
@@ -1535,11 +1547,11 @@
         },
         "rec": {
           "line": 2.5,
-          "over": "-120",
-          "under": "-110"
+          "over": "-105",
+          "under": "-125"
         },
         "rec_yd": {
-          "line": 18.5,
+          "line": 17.5,
           "over": "-115",
           "under": "-115"
         },
@@ -1550,8 +1562,8 @@
       },
       "exp": {
         "rush_yd": 44.45,
-        "rec": 2.51,
-        "rec_yd": 18.5,
+        "rec": 2.48,
+        "rec_yd": 17.5,
         "td": 0.798
       }
     },
@@ -1634,7 +1646,7 @@
           "under": "EVEN"
         },
         "rec_yd": {
-          "line": 53.5,
+          "line": 54.5,
           "over": "-115",
           "under": "-115"
         },
@@ -1645,7 +1657,7 @@
       },
       "exp": {
         "rec": 3.53,
-        "rec_yd": 53.5,
+        "rec_yd": 54.5,
         "td": 0.325
       }
     },
@@ -1865,7 +1877,7 @@
         }
       },
       "exp": {
-        "td": 0.639
+        "td": 0.635
       }
     },
     "Isaiah Likely|NYG": {
@@ -1873,12 +1885,12 @@
       "team": "NYG",
       "lines": {
         "td": {
-          "price": "+255",
-          "prob": 0.28169014084507044
+          "price": "+250",
+          "prob": 0.2857142857142857
         }
       },
       "exp": {
-        "td": 0.478
+        "td": 0.484
       }
     },
     "Cam Skattebo|NYG": {
@@ -1891,7 +1903,7 @@
         }
       },
       "exp": {
-        "td": 1.002
+        "td": 0.997
       }
     },
     "Mike Evans|SF": {
@@ -1904,7 +1916,7 @@
         }
       },
       "exp": {
-        "td": 0.72
+        "td": 0.716
       }
     },
     "George Kittle|SF": {
@@ -1912,12 +1924,12 @@
       "team": "SF",
       "lines": {
         "td": {
-          "price": "+140",
-          "prob": 0.4166666666666667
+          "price": "+135",
+          "prob": 0.425531914893617
         }
       },
       "exp": {
-        "td": 0.779
+        "td": 0.797
       }
     },
     "Christian McCaffrey|SF": {
@@ -1930,7 +1942,7 @@
         }
       },
       "exp": {
-        "td": 1.79
+        "td": 1.78
       }
     },
     "Jayden Daniels|WAS": {
@@ -2200,7 +2212,7 @@
           "under": "+115"
         },
         "pass_yd": {
-          "line": 236.5,
+          "line": 235.5,
           "over": "-115",
           "under": "-115"
         },
@@ -2218,7 +2230,7 @@
         "pass_td": 1.47,
         "pass_att": 34.39,
         "pass_int": 0.56,
-        "pass_yd": 236.5,
+        "pass_yd": 235.5,
         "rush_yd": 14.5,
         "td": 0.103
       }
@@ -2766,7 +2778,7 @@
       "team": "SEA",
       "lines": {
         "rush_yd": {
-          "line": 27.5,
+          "line": 28.5,
           "over": "-115",
           "under": "-115"
         },
@@ -2776,7 +2788,7 @@
         }
       },
       "exp": {
-        "rush_yd": 27.5,
+        "rush_yd": 28.5,
         "td": 0.332
       }
     },
@@ -2785,7 +2797,7 @@
       "team": "DAL",
       "lines": {
         "rush_yd": {
-          "line": 57.5,
+          "line": 58.5,
           "over": "-115",
           "under": "-115"
         },
@@ -2795,7 +2807,7 @@
         }
       },
       "exp": {
-        "rush_yd": 57.5,
+        "rush_yd": 58.5,
         "td": 0.714
       }
     },
@@ -2804,7 +2816,7 @@
       "team": "SEA",
       "lines": {
         "rush_yd": {
-          "line": 67.5,
+          "line": 69.5,
           "over": "-115",
           "under": "-115"
         },
@@ -2814,7 +2826,7 @@
         }
       },
       "exp": {
-        "rush_yd": 67.5,
+        "rush_yd": 69.5,
         "td": 0.775
       }
     },
