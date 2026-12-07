@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 13,
-  "published": "2026-12-07T15:54",
+  "published": "2026-12-07T16:54",
   "players": {
     "Dak Prescott|DAL": {
       "name": "Dak Prescott",
@@ -23,27 +23,27 @@
           "under": "+110"
         },
         "pass_yd": {
-          "line": 281.5,
+          "line": 284.5,
           "over": "+170",
           "under": "-230"
         },
         "rush_yd": {
           "line": 9.5,
-          "over": "-110",
-          "under": "-120"
+          "over": "-115",
+          "under": "-115"
         },
         "td": {
-          "price": "+625",
-          "prob": 0.13793103448275862
+          "price": "+700",
+          "prob": 0.125
         }
       },
       "exp": {
         "pass_td": 1.49,
         "pass_att": 36.5,
         "pass_int": 0.55,
-        "pass_yd": 277.19,
-        "rush_yd": 9.49,
-        "td": 0.121
+        "pass_yd": 280.15,
+        "rush_yd": 9.5,
+        "td": 0.11
       }
     },
     "Sam Darnold|SEA": {
@@ -52,21 +52,21 @@
       "lines": {
         "pass_td": {
           "line": 1.5,
-          "over": "-220",
-          "under": "+165"
+          "over": "-200",
+          "under": "+150"
         },
         "pass_att": {
           "line": 29.5,
-          "over": "-120",
-          "under": "-110"
-        },
-        "pass_int": {
-          "line": 0.5,
           "over": "-130",
           "under": "EVEN"
         },
+        "pass_int": {
+          "line": 0.5,
+          "over": "-135",
+          "under": "+105"
+        },
         "pass_yd": {
-          "line": 275.5,
+          "line": 277.5,
           "over": "+170",
           "under": "-230"
         },
@@ -81,12 +81,12 @@
         }
       },
       "exp": {
-        "pass_td": 1.65,
-        "pass_att": 29.53,
-        "pass_int": 0.53,
-        "pass_yd": 271.28,
+        "pass_td": 1.62,
+        "pass_att": 29.59,
+        "pass_int": 0.54,
+        "pass_yd": 273.25,
         "rush_yd": 7.49,
-        "td": 0.065
+        "td": 0.066
       }
     },
     "Emanuel Wilson|SEA": {
@@ -95,36 +95,17 @@
       "lines": {
         "rush_yd": {
           "line": 20.5,
-          "over": "-120",
-          "under": "-110"
+          "over": "-115",
+          "under": "-115"
         },
         "td": {
-          "price": "+370",
-          "prob": 0.2127659574468085
+          "price": "+350",
+          "prob": 0.2222222222222222
         }
       },
       "exp": {
-        "rush_yd": 20.52,
-        "td": 0.195
-      }
-    },
-    "Jashaun Corbin|DAL": {
-      "name": "Jashaun Corbin",
-      "team": "DAL",
-      "lines": {
-        "rush_yd": {
-          "line": 5.5,
-          "over": "-125",
-          "under": "-105"
-        },
-        "td": {
-          "price": "+1000",
-          "prob": 0.09090909090909091
-        }
-      },
-      "exp": {
-        "rush_yd": 5.52,
-        "td": 0.078
+        "rush_yd": 20.5,
+        "td": 0.207
       }
     },
     "Javonte Williams|DAL": {
@@ -138,24 +119,24 @@
         },
         "rec": {
           "line": 2.5,
-          "over": "-105",
-          "under": "-125"
+          "over": "EVEN",
+          "under": "-130"
         },
         "rec_yd": {
-          "line": 10.5,
-          "over": "-120",
-          "under": "-110"
+          "line": 11.5,
+          "over": "-110",
+          "under": "-120"
         },
         "td": {
-          "price": "-143",
-          "prob": 0.588477366255144
+          "price": "-152",
+          "prob": 0.6031746031746031
         }
       },
       "exp": {
         "rush_yd": 66.66,
-        "rec": 2.48,
-        "rec_yd": 10.51,
-        "td": 0.723
+        "rec": 2.47,
+        "rec_yd": 11.49,
+        "td": 0.763
       }
     },
     "Zach Charbonnet|SEA": {
@@ -163,9 +144,9 @@
       "team": "SEA",
       "lines": {
         "rush_yd": {
-          "line": 101.5,
-          "over": "+215",
-          "under": "-295"
+          "line": 96.5,
+          "over": "+210",
+          "under": "-290"
         },
         "rec": {
           "line": 1.5,
@@ -178,12 +159,12 @@
           "under": "-110"
         },
         "td": {
-          "price": "-186",
-          "prob": 0.6503496503496503
+          "price": "-182",
+          "prob": 0.6453900709219859
         }
       },
       "exp": {
-        "rush_yd": 99.45,
+        "rush_yd": 94.59,
         "rec": 1.6,
         "rec_yd": 12.51,
         "td": 0.855
@@ -204,14 +185,14 @@
           "under": "-115"
         },
         "td": {
-          "price": "+200",
-          "prob": 0.3333333333333333
+          "price": "+215",
+          "prob": 0.31746031746031744
         }
       },
       "exp": {
         "rec": 2.59,
         "rec_yd": 24.5,
-        "td": 0.33
+        "td": 0.315
       }
     },
     "Brevyn Spann-Ford|DAL": {
@@ -219,14 +200,14 @@
       "team": "DAL",
       "lines": {
         "rec": {
-          "line": 1.5,
-          "over": "-190",
-          "under": "+145"
+          "line": 2.5,
+          "over": "+130",
+          "under": "-170"
         },
         "rec_yd": {
-          "line": 14.5,
-          "over": "-120",
-          "under": "-110"
+          "line": 16.5,
+          "over": "-110",
+          "under": "-120"
         },
         "td": {
           "price": "+500",
@@ -234,9 +215,9 @@
         }
       },
       "exp": {
-        "rec": 1.62,
-        "rec_yd": 14.51,
-        "td": 0.148
+        "rec": 2.41,
+        "rec_yd": 16.48,
+        "td": 0.15
       }
     },
     "CeeDee Lamb|DAL": {
@@ -254,14 +235,14 @@
           "under": "-240"
         },
         "td": {
-          "price": "+115",
-          "prob": 0.46511627906976744
+          "price": "+110",
+          "prob": 0.47619047619047616
         }
       },
       "exp": {
         "rec": 7.45,
         "rec_yd": 100.86,
-        "td": 0.509
+        "td": 0.534
       }
     },
     "George Pickens|DAL": {
@@ -270,23 +251,23 @@
       "lines": {
         "rec": {
           "line": 5.5,
-          "over": "+115",
-          "under": "-150"
+          "over": "+120",
+          "under": "-160"
         },
         "rec_yd": {
-          "line": 73.5,
+          "line": 74.5,
           "over": "+130",
           "under": "-170"
         },
         "td": {
-          "price": "+155",
-          "prob": 0.39215686274509803
+          "price": "+160",
+          "prob": 0.38461538461538464
         }
       },
       "exp": {
-        "rec": 5.44,
-        "rec_yd": 72.83,
-        "td": 0.405
+        "rec": 5.42,
+        "rec_yd": 73.82,
+        "td": 0.401
       }
     },
     "Jaxon Smith-Njigba|SEA": {
@@ -299,19 +280,19 @@
           "under": "+105"
         },
         "rec_yd": {
-          "line": 135.5,
+          "line": 134.5,
           "over": "+160",
           "under": "-215"
         },
         "td": {
-          "price": "-200",
-          "prob": 0.6666666666666666
+          "price": "-197",
+          "prob": 0.6632996632996633
         }
       },
       "exp": {
         "rec": 7.54,
-        "rec_yd": 133.61,
-        "td": 0.894
+        "rec_yd": 132.62,
+        "td": 0.898
       }
     },
     "Ryan Flournoy|DAL": {
@@ -320,23 +301,23 @@
       "lines": {
         "rec": {
           "line": 2.5,
-          "over": "-105",
-          "under": "-125"
+          "over": "-110",
+          "under": "-120"
         },
         "rec_yd": {
-          "line": 24.5,
-          "over": "-120",
-          "under": "-110"
+          "line": 25.5,
+          "over": "-110",
+          "under": "-120"
         },
         "td": {
-          "price": "+350",
-          "prob": 0.2222222222222222
+          "price": "+370",
+          "prob": 0.2127659574468085
         }
       },
       "exp": {
-        "rec": 2.48,
-        "rec_yd": 24.52,
-        "td": 0.205
+        "rec": 2.49,
+        "rec_yd": 25.47,
+        "td": 0.197
       }
     },
     "Tory Horton|SEA": {
@@ -349,9 +330,9 @@
           "under": "+160"
         },
         "rec_yd": {
-          "line": 7.5,
-          "over": "-120",
-          "under": "-110"
+          "line": 8.5,
+          "over": "-110",
+          "under": "-120"
         },
         "td": {
           "price": "+700",
@@ -360,8 +341,8 @@
       },
       "exp": {
         "rec": 0.64,
-        "rec_yd": 7.51,
-        "td": 0.109
+        "rec_yd": 8.49,
+        "td": 0.11
       }
     },
     "Cooper Kupp|SEA": {
@@ -374,13 +355,13 @@
           "under": "-115"
         },
         "td": {
-          "price": "+275",
-          "prob": 0.26666666666666666
+          "price": "+285",
+          "prob": 0.2597402597402597
         }
       },
       "exp": {
         "rec_yd": 27.5,
-        "td": 0.252
+        "td": 0.248
       }
     },
     "Velus Jones Jr.|SEA": {
@@ -393,7 +374,7 @@
         }
       },
       "exp": {
-        "td": 0.065
+        "td": 0.066
       }
     },
     "Rashid Shaheed|SEA": {
@@ -401,12 +382,12 @@
       "team": "SEA",
       "lines": {
         "td": {
-          "price": "+310",
-          "prob": 0.24390243902439024
+          "price": "+340",
+          "prob": 0.22727272727272727
         }
       },
       "exp": {
-        "td": 0.228
+        "td": 0.213
       }
     },
     "Kendre Miller|NOR": {
@@ -414,12 +395,12 @@
       "team": "NOR",
       "lines": {
         "td": {
-          "price": "+2200",
-          "prob": 0.043478260869565216
+          "price": "+900",
+          "prob": 0.1
         }
       },
       "exp": {
-        "td": 0.036
+        "td": 0.087
       }
     },
     "Eric Saubert|SEA": {
@@ -427,12 +408,12 @@
       "team": "SEA",
       "lines": {
         "td": {
-          "price": "+1300",
-          "prob": 0.07142857142857142
+          "price": "+1400",
+          "prob": 0.06666666666666667
         }
       },
       "exp": {
-        "td": 0.06
+        "td": 0.057
       }
     },
     "Nick Kallerup|SEA": {
@@ -471,7 +452,7 @@
         }
       },
       "exp": {
-        "td": 0.071
+        "td": 0.072
       }
     },
     "James Mitchell|DAL": {
@@ -479,12 +460,12 @@
       "team": "DAL",
       "lines": {
         "td": {
-          "price": "+2500",
-          "prob": 0.038461538461538464
+          "price": "+2800",
+          "prob": 0.034482758620689655
         }
       },
       "exp": {
-        "td": 0.032
+        "td": 0.029
       }
     },
     "Camden Brown|DAL": {
@@ -492,12 +473,12 @@
       "team": "DAL",
       "lines": {
         "td": {
-          "price": "+1400",
-          "prob": 0.06666666666666667
+          "price": "+1500",
+          "prob": 0.0625
         }
       },
       "exp": {
-        "td": 0.056
+        "td": 0.053
       }
     },
     "Brady Russell|SEA": {
@@ -518,12 +499,12 @@
       "team": "DAL",
       "lines": {
         "td": {
-          "price": "+1600",
-          "prob": 0.058823529411764705
+          "price": "+1800",
+          "prob": 0.05263157894736842
         }
       },
       "exp": {
-        "td": 0.049
+        "td": 0.045
       }
     }
   }
