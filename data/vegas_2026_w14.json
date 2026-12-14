@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 14,
-  "published": "2026-12-14T11:15",
+  "published": "2026-12-14T12:30",
   "players": {
     "Mason Rudolph|PIT": {
       "name": "Mason Rudolph",
@@ -43,7 +43,7 @@
         "pass_int": 0.55,
         "pass_yd": 208.12,
         "rush_yd": 4.5,
-        "td": 0.043
+        "td": 0.042
       }
     },
     "Trevor Lawrence|JAX": {
@@ -57,8 +57,8 @@
         },
         "pass_att": {
           "line": 32.5,
-          "over": "-125",
-          "under": "-105"
+          "over": "-105",
+          "under": "-125"
         },
         "pass_int": {
           "line": 0.5,
@@ -66,14 +66,14 @@
           "under": "-105"
         },
         "pass_yd": {
-          "line": 255.5,
+          "line": 254.5,
           "over": "+175",
           "under": "-240"
         },
         "rush_yd": {
-          "line": 9.5,
-          "over": "-120",
-          "under": "-110"
+          "line": 13.5,
+          "over": "-115",
+          "under": "-115"
         },
         "td": {
           "price": "+500",
@@ -82,11 +82,11 @@
       },
       "exp": {
         "pass_td": 1.44,
-        "pass_att": 32.57,
+        "pass_att": 32.43,
         "pass_int": 0.52,
-        "pass_yd": 251.41,
-        "rush_yd": 9.51,
-        "td": 0.144
+        "pass_yd": 250.43,
+        "rush_yd": 13.5,
+        "td": 0.143
       }
     },
     "Bhayshul Tuten|JAX": {
@@ -94,18 +94,43 @@
       "team": "JAX",
       "lines": {
         "rush_yd": {
-          "line": 59.5,
+          "line": 58.5,
           "over": "+150",
           "under": "-200"
         },
+        "rec_yd": {
+          "line": 13.5,
+          "over": "-110",
+          "under": "-120"
+        },
         "td": {
-          "price": "+140",
-          "prob": 0.4166666666666667
+          "price": "+130",
+          "prob": 0.43478260869565216
         }
       },
       "exp": {
-        "rush_yd": 58.76,
-        "td": 0.426
+        "rush_yd": 57.77,
+        "rec_yd": 13.49,
+        "td": 0.447
+      }
+    },
+    "J.K. Dobbins|JAX": {
+      "name": "J.K. Dobbins",
+      "team": "JAX",
+      "lines": {
+        "rush_yd": {
+          "line": 10.5,
+          "over": "-115",
+          "under": "-115"
+        },
+        "td": {
+          "price": "+825",
+          "prob": 0.10810810810810811
+        }
+      },
+      "exp": {
+        "rush_yd": 10.5,
+        "td": 0.09
       }
     },
     "Jaylen Warren|PIT": {
@@ -119,8 +144,8 @@
         },
         "rec": {
           "line": 2.5,
-          "over": "-110",
-          "under": "-120"
+          "over": "-120",
+          "under": "-110"
         },
         "rec_yd": {
           "line": 17.5,
@@ -134,9 +159,9 @@
       },
       "exp": {
         "rush_yd": 63.69,
-        "rec": 2.49,
+        "rec": 2.51,
         "rec_yd": 17.52,
-        "td": 0.342
+        "td": 0.339
       }
     },
     "Rico Dowdle|PIT": {
@@ -150,8 +175,8 @@
         },
         "rec": {
           "line": 1.5,
-          "over": "-120",
-          "under": "-110"
+          "over": "-125",
+          "under": "-105"
         },
         "rec_yd": {
           "line": 7.5,
@@ -165,9 +190,9 @@
       },
       "exp": {
         "rush_yd": 39.91,
-        "rec": 1.51,
+        "rec": 1.52,
         "rec_yd": 7.5,
-        "td": 0.156
+        "td": 0.154
       }
     },
     "Brenton Strange|JAX": {
@@ -185,14 +210,14 @@
           "under": "-200"
         },
         "td": {
-          "price": "+400",
-          "prob": 0.2
+          "price": "+390",
+          "prob": 0.20408163265306123
         }
       },
       "exp": {
         "rec": 3.45,
         "rec_yd": 42.96,
-        "td": 0.176
+        "td": 0.179
       }
     },
     "Brian Thomas|JAX": {
@@ -205,9 +230,9 @@
           "under": "-130"
         },
         "rec_yd": {
-          "line": 14.5,
-          "over": "-120",
-          "under": "-110"
+          "line": 15.5,
+          "over": "-110",
+          "under": "-120"
         },
         "td": {
           "price": "+600",
@@ -216,8 +241,8 @@
       },
       "exp": {
         "rec": 1.47,
-        "rec_yd": 14.51,
-        "td": 0.122
+        "rec_yd": 15.48,
+        "td": 0.121
       }
     },
     "Darnell Washington|PIT": {
@@ -242,7 +267,7 @@
       "exp": {
         "rec": 1.42,
         "rec_yd": 12.5,
-        "td": 0.106
+        "td": 0.105
       }
     },
     "DK Metcalf|PIT": {
@@ -256,8 +281,8 @@
         },
         "rec_yd": {
           "line": 50.5,
-          "over": "+145",
-          "under": "-190"
+          "over": "+150",
+          "under": "-200"
         },
         "td": {
           "price": "+360",
@@ -266,8 +291,8 @@
       },
       "exp": {
         "rec": 3.45,
-        "rec_yd": 49.91,
-        "td": 0.194
+        "rec_yd": 49.87,
+        "td": 0.192
       }
     },
     "Germie Bernard|PIT": {
@@ -276,8 +301,8 @@
       "lines": {
         "rec": {
           "line": 2.5,
-          "over": "+110",
-          "under": "-145"
+          "over": "+105",
+          "under": "-135"
         },
         "rec_yd": {
           "line": 19.5,
@@ -290,9 +315,9 @@
         }
       },
       "exp": {
-        "rec": 2.45,
+        "rec": 2.46,
         "rec_yd": 19.5,
-        "td": 0.122
+        "td": 0.121
       }
     },
     "Jakobi Meyers|JAX": {
@@ -301,8 +326,8 @@
       "lines": {
         "rec": {
           "line": 4.5,
-          "over": "-145",
-          "under": "+110"
+          "over": "-160",
+          "under": "+120"
         },
         "rec_yd": {
           "line": 64.5,
@@ -310,14 +335,14 @@
           "under": "-180"
         },
         "td": {
-          "price": "+185",
-          "prob": 0.3508771929824561
+          "price": "+180",
+          "prob": 0.35714285714285715
         }
       },
       "exp": {
-        "rec": 4.55,
+        "rec": 4.58,
         "rec_yd": 63.84,
-        "td": 0.342
+        "td": 0.346
       }
     },
     "Josh Cameron|JAX": {
@@ -331,8 +356,8 @@
         },
         "rec_yd": {
           "line": 46.5,
-          "over": "+150",
-          "under": "-200"
+          "over": "+145",
+          "under": "-190"
         },
         "td": {
           "price": "+360",
@@ -341,8 +366,33 @@
       },
       "exp": {
         "rec": 3.42,
-        "rec_yd": 45.92,
-        "td": 0.194
+        "rec_yd": 45.96,
+        "td": 0.192
+      }
+    },
+    "Max Hurleman|PIT": {
+      "name": "Max Hurleman",
+      "team": "PIT",
+      "lines": {
+        "rec": {
+          "line": 0.5,
+          "over": "-240",
+          "under": "+175"
+        },
+        "rec_yd": {
+          "line": 8.5,
+          "over": "-115",
+          "under": "-115"
+        },
+        "td": {
+          "price": "+1200",
+          "prob": 0.07692307692307693
+        }
+      },
+      "exp": {
+        "rec": 0.66,
+        "rec_yd": 8.5,
+        "td": 0.063
       }
     },
     "Michael Pittman|PIT": {
@@ -351,23 +401,23 @@
       "lines": {
         "rec": {
           "line": 1.5,
-          "over": "EVEN",
-          "under": "-130"
+          "over": "+120",
+          "under": "-160"
         },
         "rec_yd": {
-          "line": 13.5,
+          "line": 11.5,
           "over": "-120",
           "under": "-110"
         },
         "td": {
-          "price": "+825",
-          "prob": 0.10810810810810811
+          "price": "+900",
+          "prob": 0.1
         }
       },
       "exp": {
-        "rec": 1.47,
-        "rec_yd": 13.51,
-        "td": 0.09
+        "rec": 1.42,
+        "rec_yd": 11.51,
+        "td": 0.083
       }
     },
     "Nate Boerkircher|JAX": {
@@ -376,23 +426,23 @@
       "lines": {
         "rec": {
           "line": 1.5,
-          "over": "+165",
-          "under": "-220"
+          "over": "+175",
+          "under": "-240"
         },
         "rec_yd": {
-          "line": 10.5,
+          "line": 9.5,
           "over": "-115",
           "under": "-115"
         },
         "td": {
-          "price": "+725",
-          "prob": 0.12121212121212122
+          "price": "+800",
+          "prob": 0.1111111111111111
         }
       },
       "exp": {
-        "rec": 1.35,
-        "rec_yd": 10.5,
-        "td": 0.102
+        "rec": 1.34,
+        "rec_yd": 9.5,
+        "td": 0.092
       }
     },
     "Pat Freiermuth|PIT": {
@@ -401,13 +451,13 @@
       "lines": {
         "rec": {
           "line": 2.5,
-          "over": "+105",
-          "under": "-135"
+          "over": "EVEN",
+          "under": "-130"
         },
         "rec_yd": {
           "line": 20.5,
-          "over": "-110",
-          "under": "-120"
+          "over": "-120",
+          "under": "-110"
         },
         "td": {
           "price": "+525",
@@ -415,9 +465,9 @@
         }
       },
       "exp": {
-        "rec": 2.46,
-        "rec_yd": 20.48,
-        "td": 0.138
+        "rec": 2.47,
+        "rec_yd": 20.52,
+        "td": 0.137
       }
     },
     "Travis Hunter|JAX": {
@@ -426,8 +476,8 @@
       "lines": {
         "rec": {
           "line": 1.5,
-          "over": "-150",
-          "under": "+115"
+          "over": "-160",
+          "under": "+120"
         },
         "rec_yd": {
           "line": 14.5,
@@ -440,9 +490,9 @@
         }
       },
       "exp": {
-        "rec": 1.56,
+        "rec": 1.58,
         "rec_yd": 14.5,
-        "td": 0.122
+        "td": 0.121
       }
     },
     "Parker Washington|JAX": {
@@ -459,19 +509,6 @@
         "rec_yd": 70.77
       }
     },
-    "Max Hurleman|PIT": {
-      "name": "Max Hurleman",
-      "team": "PIT",
-      "lines": {
-        "td": {
-          "price": "+1200",
-          "prob": 0.07692307692307693
-        }
-      },
-      "exp": {
-        "td": 0.063
-      }
-    },
     "Riley Nowakowski|PIT": {
       "name": "Riley Nowakowski",
       "team": "PIT",
@@ -482,7 +519,7 @@
         }
       },
       "exp": {
-        "td": 0.02
+        "td": 0.019
       }
     },
     "Kaden Wetjen|PIT": {
@@ -508,7 +545,7 @@
         }
       },
       "exp": {
-        "td": 0.024
+        "td": 0.023
       }
     },
     "Roman Wilson|PIT": {
@@ -547,7 +584,7 @@
         }
       },
       "exp": {
-        "td": 0.041
+        "td": 0.04
       }
     },
     "Quintin Morris|JAX": {
@@ -560,7 +597,7 @@
         }
       },
       "exp": {
-        "td": 0.055
+        "td": 0.054
       }
     },
     "Tanner Koziol|JAX": {
@@ -568,25 +605,12 @@
       "team": "JAX",
       "lines": {
         "td": {
-          "price": "+1500",
-          "prob": 0.0625
+          "price": "+1600",
+          "prob": 0.058823529411764705
         }
       },
       "exp": {
-        "td": 0.051
-      }
-    },
-    "J.K. Dobbins|JAX": {
-      "name": "J.K. Dobbins",
-      "team": "JAX",
-      "lines": {
-        "td": {
-          "price": "+1000",
-          "prob": 0.09090909090909091
-        }
-      },
-      "exp": {
-        "td": 0.075
+        "td": 0.048
       }
     },
     "Lew Nichols III|PIT": {
@@ -625,7 +649,7 @@
         }
       },
       "exp": {
-        "td": 0.138
+        "td": 0.137
       }
     },
     "LeQuint Allen Jr.|JAX": {
@@ -651,7 +675,7 @@
         }
       },
       "exp": {
-        "td": 0.138
+        "td": 0.137
       }
     }
   }
