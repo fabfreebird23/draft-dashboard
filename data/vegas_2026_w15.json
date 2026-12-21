@@ -1,60 +1,12 @@
 {
   "season": 2026,
   "week": 15,
-  "published": "2026-12-21T14:45",
+  "published": "2026-12-21T15:45",
   "players": {
-    "Patrick Mahomes|KC": {
-      "name": "Patrick Mahomes",
-      "team": "KC",
-      "lines": {
-        "pass_td": {
-          "line": 1.5,
-          "over": "-115",
-          "under": "-115"
-        },
-        "pass_att": {
-          "line": 31.5,
-          "over": "-115",
-          "under": "-115"
-        },
-        "pass_int": {
-          "line": 0.5,
-          "over": "-105",
-          "under": "-125"
-        },
-        "pass_yd": {
-          "line": 256.5,
-          "over": "+175",
-          "under": "-240"
-        },
-        "rush_yd": {
-          "line": 6.5,
-          "over": "-110",
-          "under": "-120"
-        },
-        "td": {
-          "price": "+725",
-          "prob": 0.12121212121212122
-        }
-      },
-      "exp": {
-        "pass_td": 1.5,
-        "pass_att": 31.5,
-        "pass_int": 0.48,
-        "pass_yd": 252.4,
-        "rush_yd": 6.49,
-        "td": 0.103
-      }
-    },
     "Tommy DeVito|NE": {
       "name": "Tommy DeVito",
       "team": "NE",
       "lines": {
-        "pass_td": {
-          "line": 0.5,
-          "over": "-115",
-          "under": "-115"
-        },
         "pass_att": {
           "line": 29.5,
           "over": "-110",
@@ -70,54 +22,41 @@
           "over": "+180",
           "under": "-245"
         },
-        "rush_yd": {
-          "line": 15.5,
-          "over": "-110",
-          "under": "-120"
-        },
         "td": {
-          "price": "+1200",
-          "prob": 0.07692307692307693
+          "price": "+1300",
+          "prob": 0.07142857142857142
         }
       },
       "exp": {
-        "pass_td": 0.5,
         "pass_att": 29.47,
         "pass_int": 0.58,
         "pass_yd": 186.37,
-        "rush_yd": 15.48,
-        "td": 0.064
+        "td": 0.059
       }
     },
-    "Emmett Johnson|KC": {
-      "name": "Emmett Johnson",
+    "Patrick Mahomes|KC": {
+      "name": "Patrick Mahomes",
       "team": "KC",
       "lines": {
-        "rush_yd": {
-          "line": 14.5,
-          "over": "-120",
-          "under": "-110"
+        "pass_int": {
+          "line": 0.5,
+          "over": "-105",
+          "under": "-125"
         },
-        "rec": {
-          "line": 1.5,
-          "over": "-135",
-          "under": "+105"
-        },
-        "rec_yd": {
-          "line": 14.5,
-          "over": "EVEN",
-          "under": "-130"
+        "pass_yd": {
+          "line": 256.5,
+          "over": "+175",
+          "under": "-240"
         },
         "td": {
-          "price": "+500",
-          "prob": 0.16666666666666666
+          "price": "+725",
+          "prob": 0.12121212121212122
         }
       },
       "exp": {
-        "rush_yd": 14.51,
-        "rec": 1.54,
-        "rec_yd": 14.46,
-        "td": 0.145
+        "pass_int": 0.48,
+        "pass_yd": 252.4,
+        "td": 0.103
       }
     },
     "Kenneth Walker|KC": {
@@ -129,16 +68,6 @@
           "over": "+190",
           "under": "-260"
         },
-        "rec": {
-          "line": 2.5,
-          "over": "-130",
-          "under": "EVEN"
-        },
-        "rec_yd": {
-          "line": 16.5,
-          "over": "-115",
-          "under": "-115"
-        },
         "td": {
           "price": "-173",
           "prob": 0.6336996336996337
@@ -146,9 +75,7 @@
       },
       "exp": {
         "rush_yd": 104.62,
-        "rec": 2.53,
-        "rec_yd": 16.5,
-        "td": 0.799
+        "td": 0.803
       }
     },
     "Rhamondre Stevenson|NE": {
@@ -160,26 +87,14 @@
           "over": "+150",
           "under": "-200"
         },
-        "rec": {
-          "line": 3.5,
-          "over": "+125",
-          "under": "-165"
-        },
-        "rec_yd": {
-          "line": 18.5,
-          "over": "-115",
-          "under": "-115"
-        },
         "td": {
-          "price": "+165",
-          "prob": 0.37735849056603776
+          "price": "+170",
+          "prob": 0.37037037037037035
         }
       },
       "exp": {
         "rush_yd": 60.73,
-        "rec": 3.42,
-        "rec_yd": 18.5,
-        "td": 0.377
+        "td": 0.37
       }
     },
     "TreVeyon Henderson|NE": {
@@ -196,190 +111,29 @@
         "rush_yd": 17.5
       }
     },
-    "Cyrus Allen|KC": {
-      "name": "Cyrus Allen",
-      "team": "KC",
-      "lines": {
-        "rec": {
-          "line": 1.5,
-          "over": "+120",
-          "under": "-160"
-        },
-        "rec_yd": {
-          "line": 19.5,
-          "over": "-115",
-          "under": "-115"
-        },
-        "td": {
-          "price": "+600",
-          "prob": 0.14285714285714285
-        }
-      },
-      "exp": {
-        "rec": 1.42,
-        "rec_yd": 19.5,
-        "td": 0.123
-      }
-    },
-    "Demario Douglas|NE": {
-      "name": "Demario Douglas",
-      "team": "NE",
-      "lines": {
-        "rec": {
-          "line": 2.5,
-          "over": "+120",
-          "under": "-160"
-        },
-        "rec_yd": {
-          "line": 23.5,
-          "over": "+105",
-          "under": "-135"
-        },
-        "td": {
-          "price": "+900",
-          "prob": 0.1
-        }
-      },
-      "exp": {
-        "rec": 2.42,
-        "rec_yd": 23.4,
-        "td": 0.084
-      }
-    },
-    "Eli Raridon|NE": {
-      "name": "Eli Raridon",
-      "team": "NE",
-      "lines": {
-        "rec": {
-          "line": 1.5,
-          "over": "-180",
-          "under": "+135"
-        },
-        "rec_yd": {
-          "line": 16.5,
-          "over": "-120",
-          "under": "-110"
-        },
-        "td": {
-          "price": "+725",
-          "prob": 0.12121212121212122
-        }
-      },
-      "exp": {
-        "rec": 1.6,
-        "rec_yd": 16.52,
-        "td": 0.103
-      }
-    },
-    "Hunter Henry|NE": {
-      "name": "Hunter Henry",
-      "team": "NE",
-      "lines": {
-        "rec": {
-          "line": 2.5,
-          "over": "-135",
-          "under": "+105"
-        },
-        "rec_yd": {
-          "line": 26.5,
-          "over": "-120",
-          "under": "-110"
-        },
-        "td": {
-          "price": "+600",
-          "prob": 0.14285714285714285
-        }
-      },
-      "exp": {
-        "rec": 2.54,
-        "rec_yd": 26.53,
-        "td": 0.123
-      }
-    },
     "Josh Downs|KC": {
       "name": "Josh Downs",
       "team": "KC",
       "lines": {
-        "rec": {
-          "line": 4.5,
-          "over": "+145",
-          "under": "-190"
-        },
         "rec_yd": {
           "line": 51.5,
           "over": "+145",
           "under": "-190"
         },
         "td": {
-          "price": "+240",
-          "prob": 0.29411764705882354
+          "price": "+235",
+          "prob": 0.29850746268656714
         }
       },
       "exp": {
-        "rec": 4.38,
         "rec_yd": 50.9,
-        "td": 0.277
-      }
-    },
-    "Mack Hollins|NE": {
-      "name": "Mack Hollins",
-      "team": "NE",
-      "lines": {
-        "rec": {
-          "line": 2.5,
-          "over": "-145",
-          "under": "+110"
-        },
-        "rec_yd": {
-          "line": 27.5,
-          "over": "-110",
-          "under": "-120"
-        },
-        "td": {
-          "price": "+625",
-          "prob": 0.13793103448275862
-        }
-      },
-      "exp": {
-        "rec": 2.55,
-        "rec_yd": 27.47,
-        "td": 0.118
-      }
-    },
-    "Noah Gray|KC": {
-      "name": "Noah Gray",
-      "team": "KC",
-      "lines": {
-        "rec": {
-          "line": 1.5,
-          "over": "+120",
-          "under": "-160"
-        },
-        "rec_yd": {
-          "line": 10.5,
-          "over": "-125",
-          "under": "-105"
-        },
-        "td": {
-          "price": "+625",
-          "prob": 0.13793103448275862
-        }
-      },
-      "exp": {
-        "rec": 1.42,
-        "rec_yd": 10.52,
-        "td": 0.118
+        "td": 0.283
       }
     },
     "Rashee Rice|KC": {
       "name": "Rashee Rice",
       "team": "KC",
       "lines": {
-        "rec": {
-          "line": 3.5,
-          "over": "+120",
-          "under": "-160"
-        },
         "rec_yd": {
           "line": 44.5,
           "over": "+145",
@@ -391,84 +145,53 @@
         }
       },
       "exp": {
-        "rec": 3.42,
         "rec_yd": 43.98,
-        "td": 0.239
-      }
-    },
-    "Romeo Doubs|NE": {
-      "name": "Romeo Doubs",
-      "team": "NE",
-      "lines": {
-        "rec": {
-          "line": 2.5,
-          "over": "-105",
-          "under": "-125"
-        },
-        "rec_yd": {
-          "line": 27.5,
-          "over": "-105",
-          "under": "-125"
-        },
-        "td": {
-          "price": "+625",
-          "prob": 0.13793103448275862
-        }
-      },
-      "exp": {
-        "rec": 2.48,
-        "rec_yd": 27.44,
-        "td": 0.118
+        "td": 0.24
       }
     },
     "Travis Kelce|KC": {
       "name": "Travis Kelce",
       "team": "KC",
       "lines": {
-        "rec": {
-          "line": 3.5,
-          "over": "-135",
-          "under": "+105"
-        },
         "rec_yd": {
           "line": 51.5,
           "over": "+145",
           "under": "-190"
         },
         "td": {
-          "price": "+210",
-          "prob": 0.3225806451612903
+          "price": "+215",
+          "prob": 0.31746031746031744
         }
       },
       "exp": {
-        "rec": 3.54,
         "rec_yd": 50.9,
-        "td": 0.31
+        "td": 0.305
       }
     },
-    "Xavier Worthy|KC": {
-      "name": "Xavier Worthy",
+    "Noah Gray|KC": {
+      "name": "Noah Gray",
       "team": "KC",
       "lines": {
-        "rec": {
-          "line": 1.5,
-          "over": "+140",
-          "under": "-185"
-        },
-        "rec_yd": {
-          "line": 14.5,
-          "over": "-120",
-          "under": "-110"
-        },
         "td": {
           "price": "+625",
           "prob": 0.13793103448275862
         }
       },
       "exp": {
-        "rec": 1.39,
-        "rec_yd": 14.51,
-        "td": 0.118
+        "td": 0.119
+      }
+    },
+    "Xavier Worthy|KC": {
+      "name": "Xavier Worthy",
+      "team": "KC",
+      "lines": {
+        "td": {
+          "price": "+625",
+          "prob": 0.13793103448275862
+        }
+      },
+      "exp": {
+        "td": 0.119
       }
     },
     "Jake Briningstool|KC": {
@@ -476,12 +199,12 @@
       "team": "KC",
       "lines": {
         "td": {
-          "price": "+1600",
-          "prob": 0.058823529411764705
+          "price": "+1700",
+          "prob": 0.05555555555555555
         }
       },
       "exp": {
-        "td": 0.048
+        "td": 0.046
       }
     },
     "Andrew Armstrong|KC": {
@@ -494,7 +217,7 @@
         }
       },
       "exp": {
-        "td": 0.035
+        "td": 0.036
       }
     },
     "John FitzPatrick|KC": {
@@ -507,7 +230,7 @@
         }
       },
       "exp": {
-        "td": 0.045
+        "td": 0.046
       }
     },
     "Jaydn Ott|KC": {
@@ -523,17 +246,43 @@
         "td": 0.02
       }
     },
+    "Cyrus Allen|KC": {
+      "name": "Cyrus Allen",
+      "team": "KC",
+      "lines": {
+        "td": {
+          "price": "+600",
+          "prob": 0.14285714285714285
+        }
+      },
+      "exp": {
+        "td": 0.123
+      }
+    },
+    "Emmett Johnson|KC": {
+      "name": "Emmett Johnson",
+      "team": "KC",
+      "lines": {
+        "td": {
+          "price": "+525",
+          "prob": 0.16
+        }
+      },
+      "exp": {
+        "td": 0.139
+      }
+    },
     "Cameron Latu|NE": {
       "name": "Cameron Latu",
       "team": "NE",
       "lines": {
         "td": {
-          "price": "+7000",
-          "prob": 0.014084507042253521
+          "price": "+6000",
+          "prob": 0.01639344262295082
         }
       },
       "exp": {
-        "td": 0.011
+        "td": 0.013
       }
     },
     "Corey Kiner|NE": {
@@ -546,7 +295,20 @@
         }
       },
       "exp": {
-        "td": 0.069
+        "td": 0.07
+      }
+    },
+    "Romeo Doubs|NE": {
+      "name": "Romeo Doubs",
+      "team": "NE",
+      "lines": {
+        "td": {
+          "price": "+625",
+          "prob": 0.13793103448275862
+        }
+      },
+      "exp": {
+        "td": 0.119
       }
     },
     "Lan Larison|NE": {
@@ -559,7 +321,59 @@
         }
       },
       "exp": {
-        "td": 0.035
+        "td": 0.036
+      }
+    },
+    "Demario Douglas|NE": {
+      "name": "Demario Douglas",
+      "team": "NE",
+      "lines": {
+        "td": {
+          "price": "+900",
+          "prob": 0.1
+        }
+      },
+      "exp": {
+        "td": 0.084
+      }
+    },
+    "Eli Raridon|NE": {
+      "name": "Eli Raridon",
+      "team": "NE",
+      "lines": {
+        "td": {
+          "price": "+725",
+          "prob": 0.12121212121212122
+        }
+      },
+      "exp": {
+        "td": 0.103
+      }
+    },
+    "Hunter Henry|NE": {
+      "name": "Hunter Henry",
+      "team": "NE",
+      "lines": {
+        "td": {
+          "price": "+625",
+          "prob": 0.13793103448275862
+        }
+      },
+      "exp": {
+        "td": 0.119
+      }
+    },
+    "Mack Hollins|NE": {
+      "name": "Mack Hollins",
+      "team": "NE",
+      "lines": {
+        "td": {
+          "price": "+625",
+          "prob": 0.13793103448275862
+        }
+      },
+      "exp": {
+        "td": 0.119
       }
     },
     "Efton Chism III|NE": {
@@ -567,12 +381,12 @@
       "team": "NE",
       "lines": {
         "td": {
-          "price": "+2500",
-          "prob": 0.038461538461538464
+          "price": "+2200",
+          "prob": 0.043478260869565216
         }
       },
       "exp": {
-        "td": 0.031
+        "td": 0.036
       }
     },
     "Reggie Gilliam|NE": {
@@ -593,12 +407,12 @@
       "team": "NE",
       "lines": {
         "td": {
-          "price": "+2500",
-          "prob": 0.038461538461538464
+          "price": "+2200",
+          "prob": 0.043478260869565216
         }
       },
       "exp": {
-        "td": 0.031
+        "td": 0.036
       }
     }
   }
