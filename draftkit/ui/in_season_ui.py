@@ -1113,7 +1113,10 @@ def _command(ctx, g, merged: bool = False) -> None:
     # a man whose game has started is locked in his slot: nothing to tell him
     def _locked(pid):
         return GT.status(WV.game_of(reg, games, pid)) in ("in", "post") if games else False
-    for a in [x for x in avail["at_risk"] if not _locked(x.get("pid"))][:3]:
+    # a flagged starter who is already being benched is one thing to do, not two
+    _sitting = {str(m["out"]) for m in lc["moves"] if m["out"]}
+    _flag = {str(x["pid"]): str(x["status"]).lower() for x in avail["at_risk"]}
+    for a in [x for x in avail["at_risk"] if not _locked(x.get("pid")) and str(x["pid"]) not in _sitting][:3]:
         cost = a.get("cost_if_out")
         if cost is None:
             body, num, lab = "", None, ""
@@ -1147,6 +1150,8 @@ def _command(ctx, g, merged: bool = False) -> None:
         acts.append({"kind": "lineup", "weight": float(m["gain"]), "tone": "warn", "icon": "arrow-up",
                      "title": _w["title"],
                      "detail": f'Worth <b>{m["gain"]:+.1f}</b> to your total this week.{_panel_note}'
+                               + (f' {_esc_(reg.meta(m["out"]).name.split()[-1])} is {_flag[str(m["out"])]}.'
+                                  if str(m["out"]) in _flag else "")
                                + (f' {_esc_(_w["also"])}.' if _w["also"] else ""),
                      "num": f'{m["gain"]:+.1f}', "lab": "points"})
     # Where each starter SITS. Same nine men, but the early kickoff goes in the
@@ -1208,7 +1213,7 @@ def _command(ctx, g, merged: bool = False) -> None:
                          "icon": "trending-up" if up else "trending-down",
                          "title": (f'{reg.meta(q).name} is on your bench and his role just grew' if up
                                    else f'{reg.meta(q).name} is in your lineup and losing work'),
-                         "detail": _usage_tag(pr) + f' · a {pr["opp"]:.0f}-point workload last week, '
+                         "detail": _usage_tag(pr) + f' · {_a(pr["opp"])}-point workload last week, '
                                    f'{pr["weeks"][-1]["pts"]:.1f} scored. See Role trends below.',
                          "num": f'{pr["opp"]:.0f}', "lab": "opp pts"})
     except Exception:  # noqa: BLE001
@@ -1410,6 +1415,12 @@ def _seat_plan(lc: dict, reg, games: dict) -> dict:
                     "name": reg.meta(p).name, "swap_name": reg.meta(q).name,
                     "day": GT.day_label(gp), "swap_day": GT.day_label(gq)})
     return {"chosen": chosen, "seated": seated, "adv": adv}
+
+
+def _a(n: float) -> str:
+    """"a 9", "an 11": the article the number is read with."""
+    s = f"{n:.0f}"
+    return ("an " if s.startswith("8") or s in ("11", "18") else "a ") + s
 
 
 def _dpc(ps: dict) -> str:
@@ -2021,7 +2032,7 @@ def _lineup(ctx, g, into=None) -> None:
     _plat = "ESPN" if ctx["meta"].platform == "espn" else "Sleeper"
     # the lead: what to do, as a sentence; the calendar rides in the kicker
     _day = re.sub(r"<[^>]+>", "", _day_line(g, cur, reg)).strip()
-    _gain = float(lc["optimal_total"]) - float(lc["current_total"])
+    _gain = float(lc["gain"])
     # the hero: the projected total, the moves as the sentence, the best
     # starter in duotone
     _top = max((p for p in opt_pids if p), key=lambda p: float(g["proj"].get(str(p), 0) or 0), default=None)

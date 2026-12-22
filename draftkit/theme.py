@@ -3302,6 +3302,7 @@ details.ws-why b{ color:var(--ink); font-weight:600; }
    row of its own; the tabs and the leagues scroll sideways, and the edge they
    run off fades so it is plain there is more. */
 [data-testid="stAppDeployButton"]{ display:none !important; }
+@media (min-width:761px) and (max-width:1180px){ .tb-wk-in{ margin-left:0; } }
 .st-key-dr_topbar{ padding-right:3rem !important; width:calc(100% + 1.8rem) !important; max-width:none !important; }
 @media (max-width:760px){
   .st-key-dr_topbar{ position:static; margin:0 -.55rem 6px !important; padding:8px .55rem 4px !important; width:auto !important; }
@@ -3430,7 +3431,7 @@ details.ws-why b{ color:var(--ink); font-weight:600; }
 .ic-d{ white-space:nowrap; } .ic-d .ic-s{ margin-right:2px; }
 /* the to-do list's icons: a quiet column, no box around each */
 .ws2-act{ grid-template-columns:16px 1fr auto; gap:12px; padding:12px 16px; border-radius:12px; }
-.ws2-act .ws2-ic,.ws2-act.go .ws2-ic,.ws2-act.warn .ws2-ic,.ws2-act.bad .ws2-ic,.ws2-act.live .ws2-ic,.ws2-act.info .ws2-ic,.ws2-act .ic{
+.ws2-act .ws2-ic,.ws2-act.go .ws2-ic,.ws2-act.warn .ws2-ic,.ws2-act.bad .ws2-ic,.ws2-act.live .ws2-ic,.ws2-act.info .ws2-ic,.ws2-act .ws2-ic .ic{
   width:16px; height:16px; border:0 !important; background:none; }
 .ws2-act.hot .ws2-ic{ background:none; }
 .la-alert .ic{ animation:none; } .la-alert div.ic{ width:16px; height:16px; border:0; display:grid; }
