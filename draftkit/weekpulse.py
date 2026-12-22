@@ -212,7 +212,7 @@ def pulse(preset: dict, registry, week: int, byes: Optional[dict] = None) -> dic
             sev = max(x["severity"] for x in risky)
             _st = a["status"][:1].upper() if a["status"] else "?"
             txt = (f'{a["name"].split()[-1]} {_st}'
-                   + (f' · {-(a["cost_if_out"] or 0):.1f}' if a.get("cost_if_out") else "")
+                   + (f' · {-(a["cost_if_out"] or 0):+.1f}' if a.get("cost_if_out") else "")
                    + (f', {len(risky) - 1} more' if len(risky) > 1 else ""))
             chips.append((txt, "b" if sev >= 3 else "w"))
             worst = max(worst, 2 if sev >= 3 else 1)
