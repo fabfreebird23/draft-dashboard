@@ -23,6 +23,17 @@ _ALIASES = {
 }
 
 
+def league_name(name: str) -> str:
+    """A league's name as this app writes it: the half is one character, "7½ Men",
+    whatever the platform's settings page says."""
+    return re.sub(r"(?<=\d)\s*1/2\b", "\u00bd", str(name or ""))
+
+
+def plural(n, one: str, many: str = "") -> str:
+    """"1 week", "3 weeks": the count and the word that agrees with it."""
+    return f"{n} {one if n == 1 else (many or one + 's')}"
+
+
 def _strip_accents(s: str) -> str:
     return "".join(
         c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)

@@ -159,15 +159,15 @@ def pulse(preset: dict, registry, week: int, byes: Optional[dict] = None) -> dic
             opp_end = WV.live_projection(list(zip(slots, ost)), proj, registry, games, opp_live) if opp else 0
             wp_now = W.win_prob(me_end, lc["sd"] * .7, opp_end, os_ * .7) if opp else None
             n_left = len(ps["pre"]) + len(ps["live"])
-            mid = (f'{"WON" if me_pts > opp_pts else "LOST"} · {100*(wp or 0):.0f}% pre'
-                   if phase == "done" else f'LIVE · {n_left} to play · {100*(wp_now or 0):.0f}%')
+            mid = (f'{"Won" if me_pts > opp_pts else "Lost"} · {100*(wp or 0):.0f}% pre'
+                   if phase == "done" else f'Live · {n_left} to play · {100*(wp_now or 0):.0f}%')
             out.update({"me_pts": f"{me_pts:.1f}", "opp_pts": f"{opp_pts:.1f}" if opp else "—",
                         "win_pct": 100 * (wp_now if wp_now is not None else (wp or 0)),
                         "mid": mid})
         else:
             out.update({"me_pts": f"{me_mean:.1f}", "opp_pts": f"{om:.1f}" if opp else "—",
                         "win_pct": (100 * wp) if wp is not None else None,
-                        "mid": (f'NEXT · {100*wp:.0f}% you' if wp is not None else "NEXT")})
+                        "mid": (f'Next · {100*wp:.0f}% you' if wp is not None else "Next")})
         out.update({"me_name": names.get(me) or "You",
                     "opp_name": (names.get(oid) or "Opponent") if oid else "No opponent",
                     "started": started, "played": (ps["n"] - len(ps["pre"]) - len(ps["live"]), ps["n"])})
@@ -213,7 +213,7 @@ def pulse(preset: dict, registry, week: int, byes: Optional[dict] = None) -> dic
             _st = a["status"][:1].upper() if a["status"] else "?"
             txt = (f'{a["name"].split()[-1]} {_st}'
                    + (f' · {-(a["cost_if_out"] or 0):.1f}' if a.get("cost_if_out") else "")
-                   + (f' +{len(risky) - 1}' if len(risky) > 1 else ""))
+                   + (f', {len(risky) - 1} more' if len(risky) > 1 else ""))
             chips.append((txt, "b" if sev >= 3 else "w"))
             worst = max(worst, 2 if sev >= 3 else 1)
         # the claim — only when waivers are the thing to do
@@ -236,7 +236,7 @@ def pulse(preset: dict, registry, week: int, byes: Optional[dict] = None) -> dic
                                   + (f' · ${bid["low"]}–{bid["high"]}' if bid else ""), "w"))
                     worst = max(worst, 1)
                 else:
-                    chips.append(("wire: nothing", ""))
+                    chips.append(("nothing on the wire", ""))
             except Exception:  # noqa: BLE001
                 pass
         if started and phase != "done":

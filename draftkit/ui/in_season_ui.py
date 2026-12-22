@@ -25,6 +25,7 @@ from . import components as C
 from .icons import delta as _delta, icon
 from .widgets import rerun_here
 from .. import theme as _T
+from ..names import plural
 
 # Bump when a panel's numbers change MEANING: Streamlit's in-memory caches key on
 # arguments, not on what the fetcher returns, so a fixed parser would otherwise
@@ -107,18 +108,18 @@ def _owned_cell(row) -> str:
 
 
 def _pos_pill(pos: str) -> str:
-    return (f'<span style="font-size:9.5px;font-weight:900;padding:1px 5px;border-radius:4px;'
+    return (f'<span style="font-size:11px;font-weight:600;padding:0 5px;border-radius:4px;'
             f'color:#161415;background:{_POSC.get(pos, "var(--muted)")}">{pos}</span>')
 
 
 def _chip(text: str, kind: str = "nil") -> str:
-    bg = {"ok": "var(--green-bg,#12312a);color:var(--green,#7fd8b4)",
-          "warn": "var(--amber-bg,#33231a);color:var(--amber,#f0b357)",
-          "bad": "var(--red-bg,#3a1d22);color:var(--red,#ff8fae)",
-          "acc": "var(--accent-soft,#3a1020);color:var(--accent,#ff336c)",
+    bg = {"ok": "var(--green-bg,#12312a);color:var(--green)",
+          "warn": "var(--amber-bg,#33231a);color:var(--amber)",
+          "bad": "var(--red-bg,#3a1d22);color:var(--red)",
+          "acc": "var(--accent-soft);color:var(--accent)",
           "nil": "var(--panel2,#2c282a);color:var(--muted,#a2989c)"}[kind]
-    return (f'<span style="font-size:9.5px;font-weight:800;letter-spacing:.05em;'
-            f'text-transform:uppercase;padding:2px 7px;border-radius:5px;background:{bg}">{text}</span>')
+    return (f'<span style="font-size:11px;font-weight:500;padding:2px 7px;border-radius:5px;white-space:nowrap;'
+            f'background:{bg}">{text}</span>')
 
 
 def _tbl(head, rows, widths=None, wide: bool = False) -> str:
@@ -131,7 +132,8 @@ def _tbl(head, rows, widths=None, wide: bool = False) -> str:
     cols = ("<colgroup>" + "".join(f'<col style="width:{w}">' for w in widths) + "</colgroup>"
             if widths else "")
     return (f'<table class="{cls}">' + cols + '<thead><tr>' + th + '</tr></thead><tbody>'
-            + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+            + "".join("<tr>" + "".join(f'<td{" class=r" if i < len(head) and head[i].startswith("~") else ""}>{c}</td>'
+                                       for i, c in enumerate(r)) + "</tr>" for r in rows)
             + "</tbody></table>")
 
 
@@ -177,12 +179,12 @@ def _note(text: str, where=None) -> None:
     # the whole first sentence, however long: a line that stops mid-thought is
     # a line nobody can use
     first = re.split(r"(?<=[.!?])\s|\s—\s", plain, maxsplit=1)[0].strip()
-    tgt.markdown(f'<details class="ws-why"><summary><span>ⓘ</span>{C._esc(first)}</summary>'
+    tgt.markdown(f'<details class="ws-why"><summary>{icon("info")}{C._esc(first)}</summary>'
                  f'<div>{_md_inline(text)}</div></details>', unsafe_allow_html=True)
 
 
-def _alert(kind, icon, html) -> None:
-    st.markdown(f'<div class="ws-al ws-{kind}"><span>{icon}</span><div>{html}</div></div>',
+def _alert(kind, name, html) -> None:
+    st.markdown(f'<div class="ws-al ws-{kind}"><span>{C.mark(name)}</span><div>{html}</div></div>',
                 unsafe_allow_html=True)
 
 
@@ -626,7 +628,7 @@ def _review(ctx, g) -> None:
         line = (f'left on your bench in week {last["week"]}'
                 + (f' — <b>{_esc_(nm(miss[0]))}</b> scored {miss[1]:.1f} from it' if miss and last["left"] >= 0.1 else "")
                 if last["left"] >= 0.1 else f'left on the bench in week {last["week"]} — a perfect lineup')
-        st.markdown(C.hero_html(f"REVIEW · WEEK {last['week']} · {(meta.name or '').upper()}",
+        st.markdown(C.hero_html(f"Review · week {last['week']} · {meta.name or ''}",
                                 f'{last["left"]:.1f}', line, grid=grid,
                                 photo=(getattr(reg.meta(miss[0]), "sleeper_pid", None) or miss[0]) if miss else None,
                                 tone="ink"), unsafe_allow_html=True)
@@ -635,26 +637,26 @@ def _review(ctx, g) -> None:
             st.markdown('<div class="ws-h">Should have started</div>', unsafe_allow_html=True)
             pairs = list(zip(last["should_start"], last["should_sit"]))
             if not pairs:
-                st.markdown(C.action_html("go", "✓", "Nobody", "Your nine were the best nine you had.", "0", "left"),
+                st.markdown(C.action_html("go", "check", "Nobody", "Your nine were the best nine you had.", "0", "left"),
                             unsafe_allow_html=True)
             for (i_, ip), (o_, op) in pairs[:4]:
-                st.markdown(C.action_html("warn", "↑", f'{nm(i_)} over {nm(o_)}',
+                st.markdown(C.action_html("warn", "arrow-up", f'{nm(i_)} over {nm(o_)}',
                                           f'{nm(i_).split()[-1]} scored <b>{ip:.1f}</b> on your bench; '
                                           f'{nm(o_).split()[-1]} scored {op:.1f} in the lineup.',
                                           f'{ip - op:+.1f}', "points"), unsafe_allow_html=True)
         with c2:
             st.markdown('<div class="ws-h">Where the blend disagreed with you</div>', unsafe_allow_html=True)
             if not last["calls"]:
-                st.markdown(C.action_html("go", "=", "It didn't", "The blend's lineup was the one you set.", None, ""),
+                st.markdown(C.action_html("go", "equal", "It didn't", "The blend's lineup was the one you set.", None, ""),
                             unsafe_allow_html=True)
             for c in last["calls"][:4]:
-                st.markdown(C.action_html("go" if c["right"] else "bad", "✓" if c["right"] else "✕",
+                st.markdown(C.action_html("go" if c["right"] else "bad", "check" if c["right"] else "x",
                                           f'It had {nm(c["start"])} over {nm(c["sit"])}',
                                           ("It was right" if c["right"] else "You were right") + " by "
                                           f'<b>{abs(c["swing"]):.1f}</b>.', f'{c["swing"]:+.1f}', "its call"),
                             unsafe_allow_html=True)
     else:
-        st.markdown(C.hero_html(f"REVIEW · {(meta.name or '').upper()}", "—",
+        st.markdown(C.hero_html(f"Review · {meta.name or ''}", "—",
                                 "lineup replays need the league's week-by-week points, which this host doesn't expose — "
                                 "the source grades below still apply", tone="ink"), unsafe_allow_html=True)
 
@@ -713,7 +715,7 @@ def _review(ctx, g) -> None:
             adds = [a for a in adds if a["weeks"]]
             if adds:
                 hit = max(adds, key=lambda a: a["started"])
-                with _drawer("Your pickups", f'{len(adds)} adds · best {nm(hit["pid"])} — {hit["started"]:.1f} in your lineup',
+                with _drawer("Your pickups", f'{plural(len(adds), "add")} · best {nm(hit["pid"])} — {hit["started"]:.1f} in your lineup',
                              key=f"rvp_{ctx['league_key']}"):
                     rws = [[f'<b>{_esc_(nm(a["pid"]))}</b> {_pos_pill(reg.meta(a["pid"]).position)}', f'Week {a["week"]}',
                             (f'${a["bid"]}' if a["bid"] else ("free" if a["type"] == "free_agent" else "$0")),
@@ -777,7 +779,7 @@ def _buy_sell(ctx, g) -> None:
             pr, pm = us[p], reg.meta(p)
             cc = st.columns([4, 1.25], vertical_alignment="center")
             with cc[0]:
-                st.markdown(C.action_html("go", "↓", f'{pm.name} · {_owner_name(ctx, owner[p]).split()[0]}',
+                st.markdown(C.action_html("go", "arrow-down", f'{pm.name} · {_owner_name(ctx, owner[p]).split()[0]}',
                                           f'A <b>{pr["opp3"]:.1f}</b>-point workload over his last {min(3, pr["n"])} games, '
                                           f'<b>{pr["pts3"]:.1f}</b> scored. ' + (_usage_tag(pr) or ""),
                                           f'{pr["gap"]:+.1f}', "owed a game"), unsafe_allow_html=True)
@@ -789,7 +791,7 @@ def _buy_sell(ctx, g) -> None:
             _note("Nobody on your roster is outscoring his workload by enough to call it luck.")
         for p in sells:
             pr, pm = us[p], reg.meta(p)
-            st.markdown(C.action_html("warn", "↑", pm.name,
+            st.markdown(C.action_html("warn", "arrow-up", pm.name,
                                       f'<b>{pr["pts3"]:.1f}</b> a game on a <b>{pr["opp3"]:.1f}</b>-point workload — '
                                       f'the rest is touchdowns and long plays. ' + (_usage_tag(pr) or ""),
                                       f'{-pr["gap"]:+.1f}', "above the work"), unsafe_allow_html=True)
@@ -872,7 +874,7 @@ def _next_year(ctx, g) -> None:
     Keepers, mixed in with this season's keeper decisions."""
     nxt = int(g["season"]) + 1
     lk = ctx["league_key"]
-    st.markdown(C.hero_html(f"{nxt} · NEXT YEAR", str(nxt),
+    st.markdown(C.hero_html("Next year", str(nxt),
                             "the draft as it would run today — every team's keepers in their slots, the order by "
                             "the league's own lottery, and the pool of players nobody is keeping", tone="ink"),
                 unsafe_allow_html=True)
@@ -1061,14 +1063,15 @@ def _command(ctx, g, merged: bool = False) -> None:
               else f'{adv[0]["name"].split()[-1]} → {adv[0]["to_slot"]}'),
              "mid" if adv else "up"),
             ("Injury risk", f'{avail["n_risky_starters"]}' if avail["n_risky_starters"] else "Clear",
-             (f'starters flagged · {avail["cost_if_all_out"]:+.1f} worst case'
+             (("starter" if avail["n_risky_starters"] == 1 else "starters") + " flagged"
+              + (f' · {avail["cost_if_all_out"]:.1f} pts at stake' if avail["cost_if_all_out"] >= 0.05 else "")
               if avail["n_risky_starters"] else "nobody flagged"),
              "mid" if avail["n_risky_starters"] else "up"),
-            ("Win prob if fixed", f"{100*wp_fixed:.0f}%" if wp_fixed is not None else "—",
-             ("no change to make" if not lc["moves"]
-              else f"from {100*wp:.0f}% as the lineup stands"),
-             "up" if (wp_fixed or 0) >= .5 else "dn"),
         ]
+        # only when making the change moves the number he can see: "67%, from 67%"
+        # is a tile that says nothing
+        if wp_fixed is not None and round(100 * wp_fixed) != round(100 * wp):
+            tiles.append(("Win odds if fixed", f"{100 * wp_fixed:.0f}%", f"up from {100 * wp:.0f}%", "up"))
     # the hero: your chance this week as the number, the score as the line,
     # the four tiles as its grid
     _wp = (wp_live if started else wp)
@@ -1084,8 +1087,8 @@ def _command(ctx, g, merged: bool = False) -> None:
     else:
         _num = f"{100 * (_wp or 0):.0f}%"
         _line = f'to beat <b>{_esc_(_opp_nm)}</b> — projected {_me_end:.0f}–{_opp_end:.0f}'
-    st.markdown(C.hero_html(f"WEEK {g['week']}" + (" · LIVE" if started and phase != "done" else "")
-                            + (f" · VS {_opp_nm.upper()}" if opp else ""),
+    st.markdown(C.hero_html(f"Week {g['week']}" + (" · live" if started and phase != "done" else "")
+                            + (f" · vs {_opp_nm}" if opp else ""),
                             _num, _line,
                             grid=[(lbl, val, sub) for lbl, val, sub, _tone in tiles[:4]], tone="ink"),
                 unsafe_allow_html=True)
@@ -1099,7 +1102,7 @@ def _command(ctx, g, merged: bool = False) -> None:
     if started and opp:
         lead_ = _me_pts - _opp_pts
         left_ = ps["pre"] + ps["live"]
-        acts.append({"kind": "live", "weight": 100.0, "tone": "live", "icon": "●",
+        acts.append({"kind": "live", "weight": 100.0, "tone": "live", "icon": "circle-dot",
                      "title": (f'{"Up" if lead_ >= 0 else "Down"} {abs(lead_):.1f} · '
                                f'{len(left_)} still to play') if phase != "done"
                      else (f'{"Won" if lead_ > 0 else "Lost"} by {abs(lead_):.1f}'),
@@ -1131,7 +1134,7 @@ def _command(ctx, g, merged: bool = False) -> None:
             if secs < 36 * 3600:
                 body += f' Decide before <b>{GT.day_label(gm)}</b> ({WV.countdown(secs)}).'
         acts.append({"kind": "injury", "weight": abs(cost or 0),
-                     "tone": "bad" if a["severity"] >= 3 else "warn", "icon": "⚕",
+                     "tone": "bad" if a["severity"] >= 3 else "warn", "icon": "activity",
                      "title": f'{a["name"]} — {a["status"]}'
                      + (f' <span class="ws-fnt">({a["detail"]})</span>' if a["detail"] else ""),
                      "detail": body, "num": num, "lab": lab})
@@ -1141,7 +1144,7 @@ def _command(ctx, g, merged: bool = False) -> None:
                          (g.get("ecr") or {}).get(str(m["in"])))
         _panel_note = {"against": " The expert panel sees it the other way.",
                  "split": " The panel is split — call it a coin flip."}.get(_v, "")
-        acts.append({"kind": "lineup", "weight": float(m["gain"]), "tone": "warn", "icon": "↑",
+        acts.append({"kind": "lineup", "weight": float(m["gain"]), "tone": "warn", "icon": "arrow-up",
                      "title": _w["title"],
                      "detail": f'Worth <b>{m["gain"]:+.1f}</b> to your total this week.{_panel_note}'
                                + (f' {_esc_(_w["also"])}.' if _w["also"] else ""),
@@ -1149,7 +1152,7 @@ def _command(ctx, g, merged: bool = False) -> None:
     # Where each starter SITS. Same nine men, but the early kickoff goes in the
     # rigid slot so the flex is still open when Sunday's inactives land.
     for a in adv[:3]:
-        acts.append({"kind": "slot", "weight": 0.5, "tone": "info", "icon": "⇄",
+        acts.append({"kind": "slot", "weight": 0.5, "tone": "info", "icon": "arrow-left-right",
                      "title": f'Move {a["name"]} to {a["to_slot"]}, {a["swap_name"]} to {a["from_slot"]}',
                      "detail": (f'{a["name"]} plays <b>{a["day"]}</b>; {a["swap_name"]} not until '
                                 f'<b>{a["swap_day"]}</b>. Same starters — but the {a["from_slot"]} '
@@ -1158,7 +1161,7 @@ def _command(ctx, g, merged: bool = False) -> None:
     _claim = _top_claim(ctx, g) if phase in ("waivers", "setup", "done") else None
     if _claim:
         _b = _claim["bid"]
-        acts.append({"kind": "waiver", "weight": float(_claim["gain"]), "tone": "go", "icon": "+",
+        acts.append({"kind": "waiver", "weight": float(_claim["gain"]), "tone": "go", "icon": "plus",
                      "title": f'Claim {_claim["name"]}',
                      "detail": ((f'{_claim["udk"]} · ' if _claim.get("udk") else "")
                                 + (f'${_b["low"]}–{_b["high"]} of ${_claim["left"]} · ' if _b else "")
@@ -1169,7 +1172,7 @@ def _command(ctx, g, merged: bool = False) -> None:
                      "num": f'+{_claim["gain"]:.1f}', "lab": "a week"})
     on_bye = [p for p in g["mine"] if byes.get(reg.meta(p).team) == g["week"]]
     if on_bye:
-        acts.append({"kind": "bye", "weight": 99.0, "tone": "bad", "icon": "⊘",
+        acts.append({"kind": "bye", "weight": 99.0, "tone": "bad", "icon": "ban",
                      "title": f'{len(on_bye)} on bye this week',
                      "detail": ", ".join(reg.meta(p).name for p in on_bye[:4]),
                      "num": str(len(on_bye)), "lab": "out"})
@@ -1181,7 +1184,7 @@ def _command(ctx, g, merged: bool = False) -> None:
     if fut:
         worst = max(fut.items(), key=lambda kv: len(kv[1]))
         if len(worst[1]) >= 3:
-            acts.append({"kind": "bye", "weight": float(len(worst[1])), "tone": "bad", "icon": "▲",
+            acts.append({"kind": "bye", "weight": float(len(worst[1])), "tone": "bad", "icon": "calendar",
                          "title": f'Week {worst[0]} takes {len(worst[1])} of yours at once',
                          "detail": ", ".join(reg.meta(p).name for p in worst[1][:4])
                          + ". Two waiver claims now cost less than two panic starts then.",
@@ -1202,7 +1205,7 @@ def _command(ctx, g, merged: bool = False) -> None:
             # below every change he can actually make: a role note is a thing to
             # know, and it was taking the red card from the move he should make
             acts.append({"kind": "role", "weight": min(0.45, 0.2 + abs(pr.get("d_opp") or 0) / 80), "tone": "info" if up else "warn",
-                         "icon": "▲" if up else "▼",
+                         "icon": "trending-up" if up else "trending-down",
                          "title": (f'{reg.meta(q).name} is on your bench and his role just grew' if up
                                    else f'{reg.meta(q).name} is in your lineup and losing work'),
                          "detail": _usage_tag(pr) + f' · a {pr["opp"]:.0f}-point workload last week, '
@@ -1211,12 +1214,12 @@ def _command(ctx, g, merged: bool = False) -> None:
     except Exception:  # noqa: BLE001
         pass
     if not lc["moves"] and not adv:
-        acts.append({"kind": "ok", "weight": 0.0, "tone": "go", "icon": "✓",
+        acts.append({"kind": "ok", "weight": 0.0, "tone": "go", "icon": "check",
                      "title": "Lineup is the best available, seated by kickoff",
                      "detail": "No bench player beats the man in front of him, and every flex "
                                "holds the latest game.", "num": "0", "lab": "changes"}
                     if lc["have_current"] else
-                    {"kind": "ok", "weight": 0.0, "tone": "warn", "icon": "?",
+                    {"kind": "ok", "weight": 0.0, "tone": "warn", "icon": "help",
                      "title": "Couldn't read your set lineup",
                      "detail": "So this shows the best available one instead. Everything else on "
                                "this screen is unaffected.", "num": None, "lab": ""})
@@ -1224,14 +1227,14 @@ def _command(ctx, g, merged: bool = False) -> None:
 
     left, right = st.columns([1.15, 1])
     with left:
-        st.markdown(_day_line(g, cur, reg), unsafe_allow_html=True)
-        st.markdown('<div class="ws-h">What to do</div>', unsafe_allow_html=True)
+        st.markdown(_day_line(g, cur, reg) + '<div class="ws-h">What to do</div>', unsafe_allow_html=True)
         # the one that needs you is a red card; the rest stay quiet
         _hot = next((i for i, a in enumerate(acts[:6]) if a.get("kind") not in ("ok", "role") and not a.get("dim")), None)
-        for _i, a in enumerate(acts[:6]):
-            tone = a["tone"] + (" dim" if a.get("dim") else "") + (" hot" if _i == _hot else "")
-            st.markdown(C.action_html(tone, a["icon"], a["title"], a["detail"], a.get("num"),
-                                      a.get("lab", "")), unsafe_allow_html=True)
+        # one block, so the gap between two cards is the cards' own
+        st.markdown("".join(
+            C.action_html(a["tone"] + (" dim" if a.get("dim") else "") + (" hot" if _i == _hot else ""),
+                          a["icon"], a["title"], a["detail"], a.get("num"), a.get("lab", ""))
+            for _i, a in enumerate(acts[:6])), unsafe_allow_html=True)
         _fa = inseason.faab(ctx["meta"]) or {}
         _budget = int(_fa.get("budget") or 0)
         _left_faab = max(0, _budget - int((_fa.get("by_owner") or {}).get(str(g["me"]), 0) or 0))
@@ -1544,8 +1547,8 @@ def _live_body(ctx, g, *, bound_auto: bool, bound_every: int) -> None:
     left_me = len(ps["pre"]) + len(ps["live"])
     left_op = (len(ops["pre"]) + len(ops["live"])) if ops else 0
     _kicked = bool(ps["live"] or ps["done"])
-    _wk_lab = ("LIVE" if _n_live else "FINAL" if left_me == 0 else
-               "BETWEEN GAMES" if _kicked else "BEFORE KICKOFF") + f" · WEEK {week}"
+    _wk_lab = ("Live" if _n_live else "Final" if left_me == 0 else
+               "Between games" if _kicked else "Before kickoff") + f" · week {week}"
     # the split-flap score: whatever changed since the last poll folds over
     _fk = f"lv_prev_{ctx['league_key']}"
     _flaps = st.session_state.get(_fk) or (f"{me_pts:.1f}", f"{opp_pts:.1f}" if opp else "—")
@@ -1900,7 +1903,7 @@ def _usage_tag(prof) -> str:
     if not t:
         return ""
     up = prof["trend"] == "up"
-    return f'<span class="ux {"up" if up else "dn"}">{"▲" if up else "▼"} {_esc_(t)}</span>'
+    return f'<span class="ux {"up" if up else "dn"}">{icon("trending-up" if up else "trending-down", small=True)} {_esc_(t)}</span>'
 
 
 def _blend_n(g) -> int:
@@ -1967,7 +1970,7 @@ def _odds_block(ctx, g, lineup, bench) -> None:
                f"{i.name.split()[-1]} is steadier (±{sd(x['in']):.0f} against ±{sd(x['out']):.0f}), and a lead "
                f"is protected by not giving a week away")
         st.markdown(C.action_html(
-            "info", "%", f'Play the odds: {i.name} over {o.name} at {x["slot"]}',
+            "info", "percent", f'Play the odds: {i.name} over {o.name} at {x["slot"]}',
             f'You are <b>{stance}</b> against {_esc_(them)} at {100 * wp0:.0f}%. This costs <b>{x["cost"]:.1f}</b> '
             f'projected points and still moves you to <b>{100 * x["wp"]:.1f}%</b> — {why}.',
             f'{100 * x["d_wp"]:+.1f}', "win %"), unsafe_allow_html=True)
@@ -2031,7 +2034,7 @@ def _lineup(ctx, g, into=None) -> None:
     else:
         _s = "projected — your lineup is set"
     if into is None:
-        st.markdown(C.hero_html(f"LINEUP · WEEK {g['week']} · {_day.split(' · ', 1)[-1]}",
+        st.markdown(C.hero_html(f"Lineup · week {g['week']} · {_day.split(' · ', 1)[-1]}",
                                 f'{lc["optimal_total"]:.1f}', _s, photo=_photo,
                                 tone="red" if (n_moves or n_seat) else "ink"), unsafe_allow_html=True)
     # ---- the lineup: ONE list, the change inline ---------------------------
@@ -2054,18 +2057,15 @@ def _lineup(ctx, g, into=None) -> None:
         sub = f'{pm.team} · {opp_} · {GT.day_label(gm)}'
         # kicked off = locked in this slot: say so, so the lack of advice reads
         if gm and GT.status(gm) in ("in", "post"):
-            sub = f'<b class="xl-lk">{"LIVE" if GT.status(gm) == "in" else "DONE"} · LOCKED</b> ' + sub
+            sub = f'<b class="xl-lk">{"Live" if GT.status(gm) == "in" else "Done"} · locked</b> ' + sub
         if av["status"]:
-            sub += f' · <b class="xl-q">{av["status"][:4].upper()}</b>'
+            sub += f' · <b class="xl-q">{_esc_(av["status"])}</b>'
         _ut = _usage_tag(us.get(str(new)))
         if _ut:
             sub += " · " + _ut
         _wl = (_wx.get((pm.team or "").upper()) or {}).get("label")
         if _wl and (pm.position or "").upper() in ("QB", "WR", "TE", "K"):
             sub += f' · <span class="ux wx">{_esc_(_wl)}</span>'
-        _sp = _split_line(g, new)
-        if _sp:
-            sub += f'<span class="xl-sp"><b>SOURCES SPLIT</b> {_esc_(_sp)}</span>'
         state, gain = "", ""
         if new in ins:
             state = "in"
@@ -2083,14 +2083,17 @@ def _lineup(ctx, g, into=None) -> None:
                 ", plays later so he holds it" if (slot or "").upper() not in LU._RIGID else
                 f", plays first so {_pos_of.get(new)} stays open" if (_pos_of.get(new) or "").upper() not in LU._RIGID
                 else "")
+        _sp = _split_line(g, new)             # last: it is a line of its own
+        if _sp:
+            sub += f'<span class="xl-sp"><b>Sources split</b> {_esc_(_sp)}</span>'
         one.append({"slot": slot, "name": pm.name, "sub": sub, "pid": _photo_of(new),
                     "pts": float(g["proj"].get(str(new), 0) or 0),
                     "state": state, "gain": gain})
     if n_moves or n_seat:
-        _head = " · ".join(x for x in (f'{n_moves} MOVE{"S" if n_moves != 1 else ""} · {_gain:+.1f}' if n_moves else "",
-                                       f'{n_seat} RE-SEAT{"S" if n_seat != 1 else ""}' if n_seat else "") if x)
+        _head = " · ".join(x for x in (f'{plural(n_moves, "move")} · {_gain:+.1f}' if n_moves else "",
+                                       plural(n_seat, "re\u2011seat") if n_seat else "") if x)
     else:
-        _head = "SET"
+        _head = "Lineup set"
     _sub_head = ("the taps are below, in the order " + _plat + " takes them" if (n_moves or n_seat)
                  else "nothing to change · every flex holds the latest game")
     _bench = sorted((float(g["proj"].get(str(q), 0) or 0), str(q)) for q in g["mine"]
@@ -2098,7 +2101,7 @@ def _lineup(ctx, g, into=None) -> None:
     def _bsub(q):
         _st = W.availability(reg.meta(q))["status"]
         return (f'{reg.meta(q).team} · {GT.day_label(WV.game_of(reg, games, q))}'
-                + (f' · <b class="xl-q">{_esc_(_st[:4].upper())}</b>' if _st else "")
+                + (f' · <b class="xl-q">{_esc_(_st)}</b>' if _st else "")
                 + ((" · " + _usage_tag(us.get(str(q)))) if _usage_tag(us.get(str(q))) else ""))
     _bench = [(reg.meta(q).name, _bsub(q), v, _photo_of(q)) for v, q in sorted(_bench, reverse=True)[:7]]
     # The bench sits under the to-do list, where the left column otherwise ends
@@ -2153,19 +2156,19 @@ def _lineup(ctx, g, into=None) -> None:
     with st.container(key="drawers"):
         with _drawer("Start or sit", "compare any two at a position", key=f"ss_{ctx['league_key']}"):
             _start_sit(ctx, g, lc)
-        with _drawer("Why each move", (f'{n_moves} start/bench · {n_seat} re-seat' if (n_moves or n_seat) else 'nothing to change')):
+        with _drawer("Why each move", (f'{plural(n_moves, "change")} · {plural(n_seat, "re-seat")}' if (n_moves or n_seat) else 'nothing to change')):
             # ---- the moves, and what each panel thinks -----------------------------
             c1, c2 = st.columns(2)
             with c1:
                 st.markdown('<div class="ws-h">Start / bench</div>', unsafe_allow_html=True)
                 if not lc["moves"]:
-                    st.markdown(C.action_html("go", "✓", "Nobody on the bench beats a starter",
+                    st.markdown(C.action_html("go", "check", "Nobody on the bench beats a starter",
                                               "The nine you have set are the nine to play.", "0", "moves"),
                                 unsafe_allow_html=True)
                 for m in lc["moves"]:
                     _w = WV.move_words(m, reg)
                     vs = _panel_verdicts(pn, m["out"], m["in"]) if m["out"] else []
-                    st.markdown(C.action_html("go" if float(m["gain"]) >= 0 else "warn", "↑",
+                    st.markdown(C.action_html("go" if float(m["gain"]) >= 0 else "warn", "arrow-up",
                                               _w["title"],
                                               f'Worth <b>{float(m["gain"]):+.1f}</b> this week on the blended projection. '
                                               + (_verdict_chips(vs) if vs else "No panel ranks both." if m["out"] else
@@ -2174,12 +2177,12 @@ def _lineup(ctx, g, into=None) -> None:
             with c2:
                 st.markdown('<div class="ws-h">Seat by kickoff</div>', unsafe_allow_html=True)
                 if not adv:
-                    st.markdown(C.action_html("go", "✓", "Every flex holds the latest game",
+                    st.markdown(C.action_html("go", "check", "Every flex holds the latest game",
                                               "Earliest kickoffs are already in the rigid slots.", "0", "re-seats"),
                                 unsafe_allow_html=True)
                 for x in adv:
                     st.markdown(C.action_html(
-                        "info", "⇄", f'{x["name"]} to {x["to_slot"]}, {x["swap_name"]} to {x["from_slot"]}',
+                        "info", "arrow-left-right", f'{x["name"]} to {x["to_slot"]}, {x["swap_name"]} to {x["from_slot"]}',
                         f'{x["name"].split()[-1]} plays <b>{x["day"]}</b>; {x["swap_name"].split()[-1]} not until '
                         f'<b>{x["swap_day"]}</b>. Same starters — the {x["from_slot"]} stays open for the later game.',
                         x["day"].split()[0], "first kickoff"), unsafe_allow_html=True)
@@ -2190,7 +2193,7 @@ def _lineup(ctx, g, into=None) -> None:
             _rup = [reg.meta(q).name.split()[-1] for q in _rmine if _ru[q]["trend"] == "up"]
             _rdn = [reg.meta(q).name.split()[-1] for q in _rmine if _ru[q]["trend"] == "down"]
             with _drawer("Role trends", " · ".join(x for x in (
-                    f'▲ {", ".join(_rup[:3])}' if _rup else "", f'▼ {", ".join(_rdn[:3])}' if _rdn else "") if x)
+                    f'growing: {", ".join(_rup[:3])}' if _rup else "", f'shrinking: {", ".join(_rdn[:3])}' if _rdn else "") if x)
                     or "snaps, targets and carries — nobody's role moved", key=f"ru_{ctx['league_key']}"):
                 st.markdown(_usage_table(ctx, g, _rmine), unsafe_allow_html=True)
                 _note(_USAGE_NOTE)
@@ -2218,7 +2221,7 @@ def _lineup(ctx, g, into=None) -> None:
 # ------------------------------------------------------------- 1c rankings
 _RK_SRC = ["Consensus", "FantasyPros", "Flock", "The Ballers", "Vegas"]
 _RK_WHO = ["Mine + FA", "All", "Mine", "Free agents"]
-_RK_POS = ["ALL", "QB", "RB", "WR", "TE", "FLEX", "K", "DST", "▲▼ Movers", "＋ Waivers"]
+_RK_POS = ["ALL", "QB", "RB", "WR", "TE", "FLEX", "K", "DST", "Movers", "Waiver list"]
 _RK_SINCE = [("yesterday", "1d"), ("week", "Tue"), ("last", "wk")]
 # Tier cuts by how deep the position is: a WR22 is a WR2, a TE22 is a bench man.
 _TIERS_DEEP = ((5, "S", "elite"), (12, "A", "start without thinking"),
@@ -2348,7 +2351,7 @@ def _rankings_ros(ctx, g) -> None:
     me = str(g["me"])
     _top10 = rows[:10]
     _mine10 = [r for r in _top10 if owner_of.get(r["pid"]) == me]
-    st.markdown(C.hero_html(f"REST OF SEASON · {pos}", str(len(_mine10)),
+    st.markdown(C.hero_html(f"Rest of season · {pos}", str(len(_mine10)),
                             "of the top ten are yours" + (f' — <b>{_esc_(reg.meta(_mine10[0]["pid"]).name)}</b> leads them'
                                                           if _mine10 else ""),
                             photo=(_mine10[0]["pid"] if _mine10 else (_top10[0]["pid"] if _top10 else None)), tone="ink"),
@@ -2462,7 +2465,7 @@ def _rankings(ctx, g) -> None:
         # FLEX by default: the cross-position list is the one a lineup or a
         # claim is decided from. ALL is every position by projection.
         st.session_state.setdefault(f"rk_pos_{lk}", "FLEX")
-        # "all ↗" on the ticker parks a request here; it can only be applied
+        # "All movers" on the ticker parks a request here; it can only be applied
         # BEFORE the control exists for this run.
         _goto = st.session_state.pop(f"rk_pos_goto_{lk}", None)
         if _goto in _RK_POS:
@@ -2478,17 +2481,17 @@ def _rankings(ctx, g) -> None:
         limit = c[3].selectbox("Rows", [40, 80, 150, 400], key=f"rk_n_{lk}",
                                label_visibility="collapsed",
                                format_func=lambda n: f"top {n}")
-    movers_view = pos == "▲▼ Movers"
+    movers_view = pos == "Movers"
     if movers_view:
         pos = "FLEX"
-    waivers_view = pos == "＋ Waivers"
+    waivers_view = pos == "Waiver list"
     wv = {}
     if waivers_view:
         pos = "WAIVERS"
         wv = _udk_wv(g["season"], g["week"], reg) or {}
         if not wv:
             st.markdown(C.action_html(
-                "info", "＋", f"The Fantasy Footballers haven't posted week {g['week']} waivers yet",
+                "info", "plus", f"The Fantasy Footballers haven't posted week {g['week']} waivers yet",
                 "Their list usually goes up Monday night after the late game. This view fills in "
                 "as soon as it does — last week's targets are never shown in its place.",
                 "0", "targets"), unsafe_allow_html=True)
@@ -2559,18 +2562,18 @@ def _rankings(ctx, g) -> None:
             _when = {"yesterday": "yesterday", "week": "Tuesday", "last": "last week"}[since]
             _days = P._snap_days("flock", g["season"], g["week"]) or P._snap_days("fp", g["season"], g["week"])
             st.markdown(C.action_html(
-                "info", "▲▼", f"No snapshot to compare against for '{_when}' yet",
+                "info", "info", f"No snapshot to compare against for '{_when}' yet",
                 (f"The panels are photographed once a day; the first one this week was taken "
                  f"{'today' if _days else 'just now'}. Moves since yesterday show from tomorrow, "
                  f"since Tuesday from Thursday, and 'last week' from week 2 on. Every rank cell on "
-                 f"the board picks up its ▲/▼ at the same time."),
+                 f"the board picks up its arrow at the same time."),
                 str(len(_days)), "snapshots"), unsafe_allow_html=True)
             return
         _depth = 30
         rows = [r for r in rows if P.is_mover(r.get("mv"), _depth)]
         if not rows:
             _since_txt0 = {"yesterday": "since yesterday", "week": "since Tuesday", "last": "since last week"}[since]
-            st.markdown(C.action_html("go", "✓", f"Nobody moved {_since_txt0}",
+            st.markdown(C.action_html("go", "check", f"Nobody moved {_since_txt0}",
                                       "No consensus move of 3+ places and no panel moved anyone 6+.",
                                       "0", "movers"), unsafe_allow_html=True)
             return
@@ -2617,7 +2620,7 @@ def _rankings(ctx, g) -> None:
     # who-cut (on "Mine" every row is yours, which says nothing)
     _top10 = rows[:10]
     _mine10 = [r for r in _top10 if r["owner"] == me]
-    st.markdown(C.hero_html(f"THIS WEEK · {pos if pos not in ('WAIVERS',) else 'WAIVERS'}", str(len(_mine10)),
+    st.markdown(C.hero_html(f"This week · {pos if pos != 'WAIVERS' else 'waiver list'}", str(len(_mine10)),
                             "of the top ten are yours" + (f' — <b>{_esc_(_mine10[0]["name"])}</b> leads them'
                                                           if _mine10 else ""),
                             photo=(_mine10[0]["pid"] if _mine10 else (_top10[0]["pid"] if _top10 else None)), tone="ink"),
@@ -2653,14 +2656,14 @@ def _rankings(ctx, g) -> None:
                 for col, r in zip(tc[1:], _tick):
                     m = r["mv"]
                     d = m.get("cons") or 0
-                    lab = f'{"▲" if d > 0 else "▼"}{abs(d):.0f} {r["name"].split()[-1]}'
+                    lab = f'{r["name"].split()[-1]} {"+" if d > 0 else "−"}{abs(d):.0f}'
                     if col.button(lab, key=f"rk_tk_{lk}_{r['pid']}", use_container_width=True,
                                   help=f'{r["name"]} · {_why(r, mv, rows)}',
                                   type="primary" if r["owner"] == me else "secondary"):
                         st.session_state[fkey] = r["pid"]
                         st.rerun()
-                if tc[-1].button("all ↗", key=f"rk_tk_all_{lk}", use_container_width=True):
-                    st.session_state[f"rk_pos_goto_{lk}"] = "▲▼ Movers"
+                if tc[-1].button("All movers", key=f"rk_tk_all_{lk}", use_container_width=True):
+                    st.session_state[f"rk_pos_goto_{lk}"] = "Movers"
                     st.rerun()
     # The header row is real buttons in columns of the SAME weights as the
     # board's grid, so they sit over their columns. Opp, Spread and Owner are
@@ -2710,7 +2713,7 @@ def _rankings(ctx, g) -> None:
                 band_i = int(_dst)
                 out.append('<div class="rk-tier"><div class="band ' + ("tD" if _dst else "tA") + '">'
                            + ("<em>D</em>Defense streamers<small>their order · by matchup</small>" if _dst
-                              else "<em>＋</em>Waiver targets<small>their order · with their FAAB</small>")
+                              else "<em>W</em>Waiver targets<small>their order · with their FAAB</small>")
                            + '</div><i></i></div>')
         rank_for_tier = (float(idx) if (all_view or waivers_view) else
                          (_sort_val(r)[1] if _sort_val(r)[0] is False else 10 ** 6))
@@ -2742,7 +2745,7 @@ def _rankings(ctx, g) -> None:
                 return '<sub class="up">new</sub>'
             if d is None or abs(d) < 0.5:
                 return ""
-            return f'<sub class="{"up" if d > 0 else "dn"}">{"▲" if d > 0 else "▼"}{abs(d):.0f}</sub>'
+            return f'<sub class="{"up" if d > 0 else "dn"}">{_delta(d)}</sub>'
 
         def dcell(k):
             d = (m.get("d") or {}).get(k)
@@ -2754,7 +2757,7 @@ def _rankings(ctx, g) -> None:
                 return '<div class="c dim">—</div>'
             if abs(d) < 0.5:
                 return '<div class="c dim">–</div>'
-            return f'<div class="c {"g" if d > 0 else "r"}">{"▲" if d > 0 else "▼"}{abs(d):.0f}</div>'
+            return f'<div class="c {"g" if d > 0 else "r"}">{_delta(d)}</div>'
 
         def cell(k, v, fmt="{:.0f}"):
             if v is None:
@@ -2766,7 +2769,7 @@ def _rankings(ctx, g) -> None:
             fp_c, fl_c, fb_c = dcell("fp"), dcell("flock"), dcell("ffb")
             vg_c = dcell("vegas")
             dc = m.get("cons")
-            cons_c = (f'<div class="c mvc {"g" if dc > 0 else "r"}">{"▲" if dc > 0 else "▼"} {abs(dc):.0f}</div>'
+            cons_c = (f'<div class="c mvc {"g" if dc > 0 else "r"}">{_delta(dc)}</div>'
                       if dc is not None else '<div class="c dim">—</div>')
             sp = (f'<div class="c y">{m["was_avg"]:.0f} → {m["now_avg"]:.0f}</div>'
                   if m.get("was_avg") is not None and m.get("now_avg") is not None else '<div class="c dim">—</div>')
@@ -2824,7 +2827,7 @@ def _rankings(ctx, g) -> None:
         inj = (f'<small style="color:var(--amber)"> {r["inj"]["status"][:1].upper()}</small>'
                if r["inj"].get("status") else "")
         dc = m.get("cons")
-        badge = (f'<span class="dl {"up" if dc > 0 else "dn"}">{"▲" if dc > 0 else "▼"} {abs(dc):.0f}</span>'
+        badge = (f'<span class="dl {"up" if dc > 0 else "dn"}">{_delta(dc)}</span>'
                  if (dc is not None and abs(dc) >= 3 and not movers_view and not waivers_view) else "")
         if movers_view:
             own = f'{_esc_(_why(r, mv, rows))} · ' + own
@@ -2884,7 +2887,7 @@ def dsub_cons(m: dict) -> str:
     d = (m or {}).get("cons")
     if d is None or abs(d) < 0.5:
         return ""
-    return f'<sub class="{"up" if d > 0 else "dn"}">{"▲" if d > 0 else "▼"}{abs(d):.0f}</sub>'
+    return f'<sub class="{"up" if d > 0 else "dn"}">{_delta(d)}</sub>'
 
 
 def _why(r: dict, mv: dict, rows: list) -> str:
@@ -3031,13 +3034,13 @@ def _claim_builder(ctx, g, board, left: int, budget: int, weeks_left: int) -> No
             if new_drop != c.get("drop"):
                 queue[i]["drop"], changed = new_drop, True
                 queue[i]["_set"] = list(set(queue[i].get("_set", [])) | {"drop"})
-            if u.button("↑", key=f"cb_up_{lk}_{c['pid']}", disabled=i == 0):
+            if u.button("Move up", key=f"cb_up_{lk}_{c['pid']}", disabled=i == 0):
                 queue[i - 1], queue[i] = queue[i], queue[i - 1]
                 changed = True
-            if d.button("↓", key=f"cb_dn_{lk}_{c['pid']}", disabled=i == len(queue) - 1):
+            if d.button("Move down", key=f"cb_dn_{lk}_{c['pid']}", disabled=i == len(queue) - 1):
                 queue[i + 1], queue[i] = queue[i], queue[i + 1]
                 changed = True
-            if x.button("✕", key=f"cb_rm_{lk}_{c['pid']}", help="Take him off the list"):
+            if x.button("Remove", key=f"cb_rm_{lk}_{c['pid']}", help="Take him off the list"):
                 queue.pop(i)
                 _save(queue)
                 rerun_here()
@@ -3079,7 +3082,7 @@ def _claim_builder(ctx, g, board, left: int, budget: int, weeks_left: int) -> No
     if queue:
         lid = str(ctx["meta"].league_id)
         st.markdown(f'<a class="cb-go" href="https://sleeper.com/leagues/{lid}/players" '
-                    f'target="_blank" rel="noopener">Open these claims in Sleeper ↗</a>',
+                    f'target="_blank" rel="noopener">Open these claims in Sleeper {icon("arrow-up-right")}</a>',
                     unsafe_allow_html=True)
         _note("Sleeper takes the claims. This works out the order, the bids and the drops, "
                    "and keeps them until you clear them — claim #1 first, the rest as contingencies.")
@@ -3395,9 +3398,9 @@ def _waivers(ctx, g) -> None:
     _tiles([
         ("FAAB", f"${left}", f"of ${budget}", "var(--ink)") if budget else
         (("waiver priority", f"#{_wpos}", "", "var(--ink)") if _wpos else None),
-        ("weeks left", f"{weeks_left}", "", "var(--ink)"),
+        (plural(weeks_left, "week").split(" ", 1)[1] + " left", f"{weeks_left}", "", "var(--ink)"),
         ("waivers run", run_at, "", "var(--ink)"),
-        ("free agents start for you", f"{n_up}", "", "var(--green)" if n_up else "var(--mut2)"),
+        ("free agent starts for you" if n_up == 1 else "free agents start for you", f"{n_up}", "", "var(--green)" if n_up else "var(--mut2)"),
     ])
 
     # ---- the lead: the claim, or that there isn't one ------------------------
@@ -3406,7 +3409,7 @@ def _waivers(ctx, g) -> None:
     _lc = W.lineup_check(g["mine"], g["slots"], g["proj"], reg, g["byes"], g["week"])
     _bench = sorted(((float(g["proj"].get(str(p), 0) or 0), str(p)) for p in _lc.get("bench") or []))
     drop = reg.meta(_bench[0][1]).name if _bench else None
-    kick = f"WAIVERS · WEEK {g['week']} · CLAIMS RUN {run_at.upper()}"
+    kick = f"Waivers · week {g['week']} · claims run {run_at}"
     _ph = lambda pid: getattr(reg.meta(pid), "sleeper_pid", None) or pid  # noqa: E731
     stash = _best_stash(ctx, g, taken)
     if not budget and _wpos:
@@ -3419,7 +3422,7 @@ def _waivers(ctx, g) -> None:
         if stash:
             line += (f'. Best stash for next year: <b>{_esc_(stash["name"])}</b>, projected #{stash["rank"]} '
                      f'and keepable at R{stash["cost"]}')
-        st.markdown(C.hero_html(f"WAIVER PRIORITY · WEEK {g['week']}", f"#{_wpos}", line,
+        st.markdown(C.hero_html(f"Waiver priority · week {g['week']}", f"#{_wpos}", line,
                                 photo=_ph((top or stash or {}).get("pid")) if (top or stash) else None, tone="ink"),
                     unsafe_allow_html=True)
     elif top:
@@ -3430,7 +3433,7 @@ def _waivers(ctx, g) -> None:
                                 + (f', drop {_esc_(drop)}' if drop else ""), photo=_ph(top["pid"])),
                     unsafe_allow_html=True)
     else:
-        line = "free agents would start for you — no claim this week"
+        line = f"free agent{'' if n_up == 1 else 's'} would start for you — no claim this week"
         if close:
             line += f'. The closest is <b>{_esc_(close["name"])}</b>, {close["gain"]:+.1f}: a tiebreak'
         # nothing to claim is not something to do: the cover stays black
@@ -3488,7 +3491,7 @@ def _waivers(ctx, g) -> None:
                                               f'<span class="ws-fnt">{_esc_(_brd[r["pid"]]["wk"][w]["opp"] or "bye")}</span>') for w in _winp]
                                           for r in _pp], wide=True), unsafe_allow_html=True)
                         _note("What each free agent adds to your best lineup in your playoff weeks, summed. "
-                              "The full board — every player, every week, matchups — is **More ▸ Playoff Run**.")
+                              "The full board — every player, every week, matchups — is More, then **Playoff Run**.")
         except Exception:  # noqa: BLE001
             pass
         with _drawer(f"Next week's wire", f"who to add now for week {int(g['week']) + 1} — byes, starters-to-be, defenses",
@@ -3506,7 +3509,7 @@ def _waivers(ctx, g) -> None:
         except Exception:  # noqa: BLE001
             _rise = []
         if _rise:
-            with _drawer("Roles on the rise", f'{len(_rise)} free agents whose snaps or workload jumped · '
+            with _drawer("Roles on the rise", f'{plural(len(_rise), "free agent")} whose snaps or workload jumped · '
                                               f'{reg.meta(_rise[0]).name} first', key=f"rise_{ctx['league_key']}"):
                 st.markdown(_usage_table(ctx, g, _rise), unsafe_allow_html=True)
                 _note(_USAGE_NOTE)
@@ -3797,11 +3800,11 @@ def _matchup(ctx, g, embedded: bool = False) -> None:
         wp_now = W.win_prob(me_end, ms * 0.7, opp_end, os_ * 0.7)
         _tiles_m[0] = ("Projected final", f"{me_end:.0f} – {opp_end:.0f}", f"was {100*wp:.0f}% at kickoff")
         _sb = dict(me_pts=f"{me_now:.1f}", opp_pts=f"{opp_now:.1f}", win_pct=100 * wp_now,
-                   label=("FINAL" if phase == "done" else "LIVE") + f' · WEEK {g["week"]}',
+                   label=("Final" if phase == "done" else "Live") + f' · week {g["week"]}',
                    me_sub=_dpc(ps), opp_sub=_dpc(ops))
     else:
         _sb = dict(me_pts=f"{mm:.1f}", opp_pts=f"{om:.1f}", win_pct=100 * wp,
-                   label=f'PROJECTED · WEEK {g["week"]}',
+                   label=f'Projected · week {g["week"]}',
                    me_sub=f"set lineup · {ms:.0f}-pt spread", opp_sub=f"set lineup · {os_:.0f}-pt spread")
     if started and not embedded:
         _fk = f"mu_prev_{ctx['league_key']}"
@@ -4187,7 +4190,7 @@ def _mode_panel(ctx, g, status, resolved) -> None:
             return
         sell = _sellables(ctx, g, vals, my_k)
         _my = (status.get(me) or {}).get("odds")
-        st.markdown(C.hero_html(f"TANK · {_my}% TO MAKE IT" if _my is not None else "TANK",
+        st.markdown(C.hero_html(f"Tank · {_my}% to make it" if _my is not None else "Tank",
                                 str(len(buyers)), "contenders who'd pay for what you have",
                                 photo=(sell[0][0] if sell else None), red=True), unsafe_allow_html=True)
         _priority_note(ctx, g)
@@ -4221,7 +4224,7 @@ def _mode_panel(ctx, g, status, resolved) -> None:
             _ph = getattr(pm, "sleeper_pid", None) or pid
             st.markdown(C.trade_card_html(
                 pid=_ph, tone="sell",
-                kick=f"SELL TO {_owner_name(ctx, o).upper()} · {status[o]['odds']}% PLAYOFFS · {ktxt.upper()}",
+                kick=f"Sell to {_owner_name(ctx, o)} · {status[o]['odds']}% playoffs · {ktxt}",
                 title=f"{pm.name}",
                 body=(f'{pm.position} · {v["ppg"]:.1f} a game rest of season. Ask for: {ask or "their best future pick"}.'
                       + (f' Also fits: {", ".join(_owner_name(ctx, x) for _g2, x in fits[1:3])}.' if len(fits) > 1 else "")),
@@ -4264,7 +4267,7 @@ def _mode_panel(ctx, g, status, resolved) -> None:
                 targets.append((gain, str(p), o, v, k, rental))
         targets.sort(key=lambda t: (-(t[0] * (1.3 if t[5] else 1.0))))
         _my = (status.get(me) or {}).get("odds")
-        st.markdown(C.hero_html(f"CONTEND · {_my}% TO MAKE IT" if _my is not None else "CONTEND",
+        st.markdown(C.hero_html(f"Contend · {_my}% to make it" if _my is not None else "Contend",
                                 str(len(sellers)),
                                 f"team{'s' if len(sellers) != 1 else ''} out of it and selling"
                                 + (f' — <b>{_esc_(reg.meta(targets[0][1]).name)}</b> adds {targets[0][0]:+.1f} a week'
@@ -4293,7 +4296,7 @@ def _mode_panel(ctx, g, status, resolved) -> None:
             _ph = getattr(pm, "sleeper_pid", None) or pid
             st.markdown(C.trade_card_html(
                 pid=_ph, tone="buy",
-                kick=f'FROM {_owner_name(ctx, o).upper()} · {status[o]["odds"]}% PLAYOFFS · {"RENTAL" if rental else "THEIR KEEPER"}',
+                kick=f'From {_owner_name(ctx, o)} · {status[o]["odds"]}% playoffs · {"rental" if rental else "their keeper"}',
                 title=f"{pm.name}",
                 body=(f'{pm.position} · {v["ppg"]:.1f} a game rest of season, <b>{gain * weeks_left:+.0f}</b> over '
                       f'the rest of the season. {why[:1].upper() + why[1:]}. Offer: {offer or "a future pick"}.'),
@@ -4349,6 +4352,9 @@ def _stretch_inputs(ctx, g, which: str = "playoffs"):
     return by_week, pw, window
 
 
+_PO = " " + icon("star", small=True, label="playoff week")
+
+
 def _pr_cell(cell, pos, dvp, sched_team_wk, team, wk) -> str:
     """One week of one player: points, the opponent, tinted by how generous that
     defense has been to his position (green soft, red tough). BYE when his team
@@ -4357,8 +4363,8 @@ def _pr_cell(cell, pos, dvp, sched_team_wk, team, wk) -> str:
     if not opp:
         plays = (sched_team_wk.get(team) or {}).get(str(wk))
         if not plays:
-            return '<span class="pr-c bye">BYE</span>'
-        return f'<span class="pr-c out">OUT<i>{_esc_(plays)}</i></span>'
+            return '<span class="pr-c bye">bye</span>'
+        return f'<span class="pr-c out">out<i>{_esc_(plays)}</i></span>'
     tint = ""
     rk = ((dvp or {}).get(pos) or {}).get(opp)
     if rk:
@@ -4430,7 +4436,7 @@ def _playoff_run(ctx, g) -> None:
             ("Weakest week", f'Wk {worst_w}' if worst_w else "—", f'{lb[worst_w]["pts"]:.0f} projected' if worst_w else ""),
             ("Top pickup", reg.meta(top["pid"]).name.split()[-1] if top else "nobody",
              f'+{top["gain"]:.1f} over the window' if top else "no free agent helps")]
-    st.markdown(C.hero_html(f"PLAYOFF RUN · WEEKS {window[0]}–{window[-1]}",
+    st.markdown(C.hero_html(f"Playoff run · weeks {window[0]}–{window[-1]}",
                             C._ordinal(my_rank) if my_rank else "—",
                             f'best playoff roster of {len(order)} — your best lineup projects '
                             f'<b>{strength.get(me, 0):.0f}</b> a week through week {window[-1]}',
@@ -4467,7 +4473,7 @@ def _playoff_run(ctx, g) -> None:
                   + f'<div class="pr-gs">{wks_txt}</div>')
         cc = st.columns([4, 1.2], vertical_alignment="center")
         with cc[0]:
-            st.markdown(C.action_html("go" if i == 0 else "info", "+", pm.name, detail, f'+{r["gain"]:.1f}',
+            st.markdown(C.action_html("go" if i == 0 else "info", "plus", pm.name, detail, f'+{r["gain"]:.1f}',
                                       "over the window"), unsafe_allow_html=True)
         with cc[1]:
             def _q(pid=r["pid"], name=pm.name, gain=r["gain"]):
@@ -4499,7 +4505,7 @@ def _playoff_run(ctx, g) -> None:
         rws.append([f'<b>{_esc_(pm.name)}</b> {_pos_pill(pm.position)}', *cells,
                     f'<b>{b["total"]:.0f}</b>', f'{starts.get(p, 0)}/{len(window)}'])
     rws.append(["<b>Best lineup</b>", *[f'<b>{lb[w]["pts"]:.0f}</b>' for w in window], "", ""])
-    st.markdown(_tbl(["Player"] + [f"~Wk {w}" + (" ★" if w in pw else "") for w in window] + ["~Total", "~Starts"], rws,
+    st.markdown(_tbl(["Player"] + [f"~Wk {w}" + (_PO if w in pw else "") for w in window] + ["~Total", "~Starts"], rws,
                      wide=True), unsafe_allow_html=True)
 
     # ---- everyone, ranked over the window ------------------------------------------
@@ -4582,14 +4588,14 @@ def _playoff_run(ctx, g) -> None:
                     f'<span class="{"ws-up" if tot - repl.get(pos, 0) > 0 else "ws-fnt"}">{tot - repl.get(pos, 0):+.0f}</span>',
                     ('<b class="ws-up">FA</b>' if who_ == "FA" else f'<span class="{"ws-up" if own == me else "ws-fnt"}">{_esc_(who_)}</span>')])
     if rws:
-        st.markdown(_tbl(["#", "Player", "~Rank"] + [f"~Wk {w}" + (" ★" if w in pw else "") for w in window]
+        st.markdown(_tbl(["#", "Player", "~Rank"] + [f"~Wk {w}" + (_PO if w in pw else "") for w in window]
                          + ["~Total", "~vs repl", "Owner"], rws, wide=True), unsafe_allow_html=True)
     else:
         _note("Nobody matches that filter.")
     _note(f"Sleeper's projection for each week, scored under this league's settings — it already knows the "
           f"opponent. The tint is that opponent's defense against the position this season (green: among the "
-          f"most generous third; red: the stingiest third). **BYE** is a bye week; **OUT** means his team plays "
-          f"but he isn't projected (injured or inactive). ★ marks your playoff weeks. **vs repl** is his total "
+          f"most generous third; red: the stingiest third). A bye is marked; **out** means his team plays "
+          f"but he isn't projected (injured or inactive). A star marks your playoff weeks. **vs repl** is his total "
           f"over the window above a replacement-level starter at his position — what ALL is sorted by, so a "
           f"quarterback and a back are compared on what they add, not on raw points.")
 
@@ -4646,7 +4652,7 @@ def _bye_planner(ctx, g) -> None:
     grid = []
     for sl, name, pos, b in rows:
         cells = "".join(f'<td class="{"po" if w in po else ""}{" bye" if w == b else ""}">'
-                        f'{"BYE" if w == b else "<i></i>"}</td>' for w in weeks)
+                        f'{"bye" if w == b else "<i></i>"}</td>' for w in weeks)
         grid.append(f'<tr><td class="nm"><span class="bp-ps">{_esc_(sl)}</span>{_esc_(name)}</td>{cells}</tr>')
     tot = "".join(f'<td class="{"po" if w in po else ""}{" bad" if len(outs[w]) >= 3 or (outs[w] and w in po) else " warn" if len(outs[w]) == 2 else ""}">'
                   f'{len(outs[w]) or ""}</td>' for w in weeks)
@@ -4957,8 +4963,8 @@ def _practice_panel(ctx, cells, clock, state, key, pool, pos_of, proj, nm, nxt, 
         _lk = f"np_last_{lk}"
         _prev = st.session_state.get(_lk)
         st.session_state[_lk] = _lab
-        _cube = C.clock_cube_html(_lab, "YOU", _prev if _prev and _prev != _lab else None, "DRAFTED")
-        st.markdown(f'<div class="np-clk"><span>ON THE CLOCK</span>{_cube}'
+        _cube = C.clock_cube_html(_lab, "you", _prev if _prev and _prev != _lab else None, "drafted")
+        st.markdown(f'<div class="np-clk"><span>On the clock</span>{_cube}'
                     f'<i>pick #{clock["pick"]} &middot; {gone} gone, keepers included &middot; '
                     f'best left: {_esc_(nm(avail[0])) if avail else "—"}</i></div>', unsafe_allow_html=True)
         # his roster so far shapes the CPU's caps, not his: he can take a 3rd QB
@@ -4999,7 +5005,7 @@ def _practice_panel(ctx, cells, clock, state, key, pool, pos_of, proj, nm, nxt, 
                         key=lambda x: -x[0])
         grade = ("A" if place == 1 else "A-" if place == 2 else "B+" if place and place <= n // 3 + 1
                  else "B" if place and place <= n // 2 else "C+" if place and place <= 2 * n // 3 else "C")
-        st.markdown(f'<div class="np-clk done"><span>DRAFT DONE</span><b>{grade}</b>'
+        st.markdown(f'<div class="np-clk done"><span>Draft done</span><b>{grade}</b>'
                     f'<i>your class ranks <strong>{place} of {n}</strong> by projected {nxt} value'
                     + (f' &middot; best value: <strong>{_esc_(nm(steals[0][1]["pid"]))}</strong> at #{steals[0][1]["pick"]}, '
                        f'ranked #{(proj.get(steals[0][1]["pid"]) or {}).get("rank")} ({steals[0][0]:+d})'
@@ -5121,7 +5127,7 @@ def _next_board(ctx, g) -> None:
         c0 = live[0]
         _ph = getattr(reg.meta(c0["pid"]), "sleeper_pid", None) or c0["pid"]
         st.markdown(C.hero_html(
-            f"{nxt} DRAFT · SIMULATED · {len(order)} TEAMS · {rounds} ROUNDS",
+            f"{nxt} draft, simulated · {len(order)} teams · {rounds} rounds",
             f'{c0["round"]}.{c0["slot"]:02d}',
             f'your first live pick (#{c0["pick"]}) — projected to land <b>{_esc_(nm(c0["pid"]))}</b>'
             + (f', after {sum(1 for c in mine if c["keeper"])} of yours go to keepers'
@@ -5138,7 +5144,7 @@ def _next_board(ctx, g) -> None:
             c = cells[(r, sl)]
             if practice and c.get("future"):
                 _on = clock and c["pick"] == clock["pick"]
-                tag = ("ON THE CLOCK" if _on else "your pick" if c["holder"] == my_rid else
+                tag = ("on the clock" if _on else "your pick" if c["holder"] == my_rid else
                        f'{_esc_(first(owner_of.get(c["holder"], "")))}' if c["traded"] else "")
                 row.append(f'<div class="nb-c open{" me" if c["holder"] == my_rid else ""}{" clock" if _on else ""}">'
                            f'<span class="nb-p">#{c["pick"]}</span><small>{tag}</small></div>')
@@ -5156,10 +5162,10 @@ def _next_board(ctx, g) -> None:
                 cls.append("mine")
             if c["holder"] == my_rid:
                 cls.append("me")
-            via = (f'<i>&#9668; {_esc_(first(owner_of.get(c["origin"], "")))}</i>' if c["traded"] else "")
+            via = (f'<i>from {_esc_(first(owner_of.get(c["origin"], "")))}</i>' if c["traded"] else "")
             who = (f'<b>{_esc_(nm(c["pid"]).split()[-1] if c["pid"] else "—")}</b>'
                    f'<small>{_esc_(pos_of.get(c["pid"], "") if c["pid"] else "")}'
-                   f'{" · KEEP" if c["keeper"] else ""}</small>')
+                   f'{" · keep" if c["keeper"] else ""}</small>')
             holder = (f'<em>{_esc_(first(owner_of.get(c["holder"], "")))}</em>' if c["traded"] else "")
             if c["pid"]:
                 _rk = (proj.get(c["pid"]) or {}).get("rank")
@@ -5185,7 +5191,7 @@ def _next_board(ctx, g) -> None:
         rows_l, shown = [], 0
         for i, pid in enumerate(avail[:max(rounds * len(order), 80)]):
             for c in marks.get(i, []):
-                rows_l.append(f'<div class="nbl-mark"><span>YOUR PICK &middot; {c["round"]}.{c["slot"]:02d} (#{c["pick"]})</span>'
+                rows_l.append(f'<div class="nbl-mark"><span>Your pick &middot; {c["round"]}.{c["slot"]:02d} (#{c["pick"]})</span>'
                               f'<i>{i} players gone before it — everyone below is still there</i></div>')
             pp = pos_of.get(pid, "")
             if posf != "All" and pp != posf:
@@ -5273,7 +5279,7 @@ def _draft_preview(ctx, g) -> None:
                if (reg.meta(pid).position or "").upper() == pos][:depth]
         k = sum(1 for p in top if p in kept)
         drain.append(f'<div class="dp-dr"><b>{pos}</b><span>{k} of the top {depth} kept</span></div>')
-    st.markdown(f'<div class="dp"><div class="sa-k">{nxt} DRAFT · AFTER {len(kept)} PROJECTED KEEPERS · WHO\'S LIKELY THERE</div>'
+    st.markdown(f'<div class="dp"><div class="sa-k">{nxt} draft after {len(kept)} projected keepers: who\'s likely there</div>'
                 f'<div class="dp-pks">{"".join(cells)}</div><div class="dp-drs">{"".join(drain)}</div></div>',
                 unsafe_allow_html=True)
     _note("Keepers are each team's projected five (the keeper engine, priced on the next-season ADP projection). "
@@ -5518,7 +5524,7 @@ def _trades(ctx, g) -> None:
             _sk = max(((s_, q) for i in risky for q, s_ in i["_ships_keeper"]), default=None)
             if _sk and _sk[0] > 0:
                 worst, who = _sk[0], reg.meta(_sk[1]).name
-                _alert("amb", "!", f'<b>These verdicts are about this week only.</b> The deal above '
+                _alert("amb", "triangle-alert", f'<b>These verdicts are about this week only.</b> The deal above '
                                    f'ships <b>{who}</b>, who the Keepers tab rates at <b>+{worst} '
                                    f'keeper value</b> next year. A couple of points a week is '
                                    f'rarely worth a keeper that cheap — check the Keepers tab before '
@@ -6045,7 +6051,7 @@ def _trade_ledger(ctx, g, oid, r, fut, odds, odds_them, get_picks, their_menu) -
             cc = st.columns([4, 1.3], vertical_alignment="center")
             with cc[0]:
                 st.markdown(C.action_html(
-                    "go", "⇄", f'Better for both: ask for {" + ".join(labs)} instead',
+                    "go", "arrow-left-right", f'Better for both: ask for {" + ".join(labs)} instead',
                     f'Worth <b>{f2["me"]["net"]:+.0f}</b> to you (this offer: {me_["net"]:+.0f}) and costs '
                     f'{_esc_(them)} <b>{abs(f2["them"]["net"]):.0f}</b> (this offer: {abs(th_["net"]):.0f}) — '
                     f'his keepers stay where they are.', f'{f2["me"]["net"] - me_["net"]:+.0f}', "for you"),
@@ -6256,14 +6262,14 @@ def _analyzer(ctx, g, oid, opp) -> None:
                     f'{_t:+.0f} for them — next year\'s draft simulated with and without the deal, below',
                     "next year", "g" if _n > 0 else "b"))
     elif r["out_keepers"]:
-        _rs.append((f'{len(r["out_keepers"])} keeper(s) leaving',
+        _rs.append((plural(len(r["out_keepers"]), "keeper") + " leaving",
                     "you would be shipping next year's discount with them",
                     "cost", "b"))
     st.markdown(C.card_html(
         wash="var(--panel2)", wash2="var(--panel2)",
-        left={"crest": "OUT", "name": _sd, "sub": "you send"},
-        right={"crest": "IN", "name": _gt, "sub": "you get"},
-        mid={"swap": "⇄", "sit": f'<b>{r["verdict"].upper()}</b>'},
+        left={"crest": "Out", "name": _sd, "sub": "you send"},
+        right={"crest": "In", "name": _gt, "sub": "you get"},
+        mid={"swap": icon("arrow-left-right"), "sit": f'<b>{r["verdict"].capitalize()}</b>'},
         cells=_cells, reasons=_rs, foot=r["why"],
         tone={"accept": "good", "reject": "bad"}.get(r["verdict"], "warn")),
         unsafe_allow_html=True)
@@ -6328,7 +6334,7 @@ def _analyzer(ctx, g, oid, opp) -> None:
                        "assumed to be the 1.01. The scale is linear in picks, which understates "
                        "the very top of round one.")
         if r["roster"]:
-            _alert("amb", "!", f'This changes your roster size by <b>{r["roster"]:+d}</b>. '
+            _alert("amb", "triangle-alert", f'This changes your roster size by <b>{r["roster"]:+d}</b>. '
                                f'{"A freed spot is only worth something if there is a waiver add worth making." if r["roster"] < 0 else "You will need to drop someone to fit them."}')
         # Counters swap one of YOUR players for a different one; with no players on
         # a side there is nothing to swap, and a pick-for-pick deal has no counter
@@ -6475,7 +6481,7 @@ def _playoffs(ctx, g) -> None:
         ("Projected seed", f'{mine.get("avg_seed", 0):.1f}', f"of {len(means)} teams", "var(--ink)"),
         ("Playoff weeks", (f"{wks[0]}–{wks[-1]}" if len(wks) > 1 else str(wks[0])) if wks else "—",
          "derived from this league's settings", "var(--muted)"),
-        ("Weeks to play", f"{weeks_left}", "before the bracket", "var(--muted)"),
+        ("Week to play" if weeks_left == 1 else "Weeks to play", f"{weeks_left}", "before the bracket", "var(--muted)"),
     ])
     _odds = mine.get("playoff_pct", 0)
     _grid = []
@@ -6492,8 +6498,8 @@ def _playoffs(ctx, g) -> None:
     else:
         _line = f"to make it — top {pt} of {len(means)}"
     _rec = recs.get(me, (0, 0))
-    _grid.append(("Record", f"{_rec[0]}-{_rec[1]}", f"{weeks_left} weeks to play"))
-    st.markdown(C.hero_html(f"PLAYOFF ODDS · {g['season']}", f"{_odds}%", _line, grid=_grid, tone="ink"),
+    _grid.append(("Record", f"{_rec[0]}-{_rec[1]}", f"{plural(weeks_left, 'week')} to play"))
+    st.markdown(C.hero_html(f"Playoff odds · {g['season']}", f"{_odds}%", _line, grid=_grid, tone="ink"),
                 unsafe_allow_html=True)
     if sim and sim.get("weeks"):
         wk_rows = [dict(w, opp_name=_owner_name(ctx, w["opp"])) for w in sim["weeks"]]
@@ -6609,7 +6615,7 @@ def _league(ctx, g) -> None:
         _how = ("and the record undersells you" if _lk and _lk["label"] == "unlucky" else
                 "and the record flatters you" if _lk and _lk["label"] == "lucky" else
                 "and the record is about right")
-        st.markdown(C.hero_html(f"{meta.name.upper() if getattr(meta, 'name', '') else 'THE LEAGUE'} · POWER RANKINGS",
+        st.markdown(C.hero_html(f"{getattr(meta, 'name', '') or 'The league'} · power rankings",
                                 C._ordinal(my_rank), f"by roster strength — you're {_rec}, {_how}",
                                 grid=_grid[:4] or None, tone="ink"), unsafe_allow_html=True)
 
@@ -6765,7 +6771,7 @@ def _keepers(ctx, g) -> None:
         _num, _line = f"+{_best.get('surplus') or 0}", f"keeper value — <b>{_esc_(_best['name'])}</b> is your best keep"
     else:
         _num, _line = "0", "keepers worth their price yet"
-    st.markdown(C.hero_html(f"{int(g['season']) + 1} KEEPERS · IF THE SEASON ENDED TODAY", _num, _line, grid=_kgrid, tone="ink"),
+    st.markdown(C.hero_html(f"{int(g['season']) + 1} keepers, if the season ended today", _num, _line, grid=_kgrid, tone="ink"),
                 unsafe_allow_html=True)
     st.markdown(C.keeper_tray_html(keeps, reg_max, rook_max), unsafe_allow_html=True)
     # The tray above is the answer; the rest folds, each drawer saying what's in it.
@@ -6799,19 +6805,19 @@ def _keepers(ctx, g) -> None:
         with _drawer("What this changes now", _ch):
             if blocked:
                 b = blocked[0]
-                _alert("red", "⊘", f'<b>{b["name"]} has aged out</b> — {b["blocked"]}. He is a rental '
+                _alert("red", "ban", f'<b>{b["name"]} has aged out</b> — {b["blocked"]}. He is a rental '
                                    f'from here, so his trade value only falls. If you are selling, sell early.')
             cheap = [r for r in keeps if (r["surplus"] or 0) >= 25]
             if cheap:
-                _alert("ok", "◎", "<b>" + ", ".join(r["name"] for r in cheap[:3]) + "</b> "
+                _alert("ok", "target", "<b>" + ", ".join(r["name"] for r in cheap[:3]) + "</b> "
                                   "cost a late pick and are worth an early one. Those are the players "
                                   "an in-season trade should be built around, not the ones you sell.")
             edge = [r for r in rows if r["verdict"] == "cut" and (r["surplus"] or -99) > -5]
             if edge:
-                _alert("amb", "!", f'<b>{edge[0]["name"]}</b> is the first man out — '
+                _alert("amb", "triangle-alert", f'<b>{edge[0]["name"]}</b> is the first man out — '
                                    f'{edge[0]["surplus"]:+d} value. If anyone above him gets hurt or '
                                    f'traded, he is your replacement keeper.')
-            _alert("ok", "$", f'A waiver add costs <b>round {meta.draft_rounds}</b> to keep, so a '
+            _alert("ok", "dollar", f'A waiver add costs <b>round {meta.draft_rounds}</b> to keep, so a '
                               f'mid-season breakout is the cheapest keeper available. Every claim '
                               f'from here competes with the list above, not with your bench.')
 

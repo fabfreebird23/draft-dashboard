@@ -108,7 +108,7 @@ def _report(sig, _ctx):
 def _grade_pill(g: str) -> str:
     c = _GRADE_COLOR.get(g, "#94a3b8")
     return (f'<span style="display:inline-block;min-width:2.2em;text-align:center;'
-            f'font-weight:800;color:#0e1424;background:{c};border-radius:7px;'
+            f'font-weight:600;color:#0e1424;background:{c};border-radius:7px;'
             f'padding:2px 8px;">{g}</span>')
 
 
@@ -244,7 +244,7 @@ def render(ctx) -> None:
     st.markdown(
         '<table style="width:100%;border-collapse:collapse;font-size:.92rem;">'
         '<thead style="color:#94a3b8;text-align:left;font-size:.8rem;'
-        'text-transform:uppercase;letter-spacing:.04em;">' + head + '</thead>'
+        '">' + head + '</thead>'
         '<tbody>' + "".join(trs) + '</tbody></table>',
         unsafe_allow_html=True)
     st.caption(f"**Title favorite:** {slot_names[champ['slot']]} "
@@ -257,7 +257,7 @@ def render(ctx) -> None:
     reg, value = ctx["registry"], ctx["value"]
     for r in rows:
         nm = slot_names[r["slot"]] if r["slot"] < len(slot_names) else f"Team {r['slot']+1}"
-        tag = " ★" if r["slot"] == my_slot else ""
+        tag = " (you)" if r["slot"] == my_slot else ""
         with st.expander(f"{r['proj_seed']}. {nm}{tag} — {r['grade']} · "
                          f"{r['exp_wins']:.0f}-{r['exp_losses']:.0f} · "
                          f"playoffs {r['playoff_pct']}% · title {r['title_pct']:.1f}%"):
@@ -315,7 +315,7 @@ def render(ctx) -> None:
             st.markdown(
                 '<table style="width:100%;border-collapse:collapse;font-size:.92rem;">'
                 '<thead style="color:#94a3b8;text-align:left;font-size:.8rem;'
-                'text-transform:uppercase;letter-spacing:.04em;"><tr><th>Pick</th>'
+                '"><tr><th>Pick</th>'
                 '<th>You took</th><th>Better option</th><th style="text-align:right;">'
                 '+pts/wk</th><th>Notes</th></tr></thead><tbody>'
                 + "".join(rws) + '</tbody></table>', unsafe_allow_html=True)

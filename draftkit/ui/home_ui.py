@@ -240,7 +240,7 @@ def _inbox(presets, pulses, on_pick) -> None:
                      f"{pp}%" if pp is not None else (pu.get("record") or "—"),
                      "playoffs" if pp is not None else "record"))
     n = len(items)
-    st.markdown(C.hero_html(f"ACROSS {len(grid) or len(presets)} LEAGUES" + (f" · FIRST LOCK {nxt.upper()}" if nxt else ""),
+    st.markdown(C.hero_html(f"Across {len(grid) or len(presets)} leagues" + (f" · first lock {nxt}" if nxt else ""),
                             str(n), ("thing needs" if n == 1 else "things need") + " you before Sunday"
                             if n else "Nothing needs you — every lineup is set", short=True),
                 unsafe_allow_html=True)
@@ -316,7 +316,7 @@ def _render_pulse(presets, on_pick) -> None:
                     _pp = p.get("playoff_pct")
                     meta = " · ".join(x for x in (
                         "ESPN" if p["platform"] == "espn" else "Sleeper",
-                        str(p.get("n_teams") or ""), p.get("record") or "",
+                        (f'{p["n_teams"]} teams' if p.get("n_teams") else ""), p.get("record") or "",
                         (f"{_pp:.0f}% playoffs" if _pp is not None else "")) if x)
                     st.markdown(C.league_row_html(
                         name=p["name"], meta=meta, me_name=p["me_name"], me_pts=p.get("me_pts", ""),
@@ -399,7 +399,7 @@ def _render_hero(preset, s, age, on_pick) -> None:
                     on_pick(preset)
             link = _hub_or_platform(s)
             if link:
-                a[2].link_button(f"{link[0]} ↗", link[1], use_container_width=True)
+                a[2].link_button(link[0], link[1], use_container_width=True)
 
         with right, st.container(key=f"hmwl_{s.league_id}"):
             st.markdown('<div class="hm-wl">What\'s left</div>', unsafe_allow_html=True)
@@ -487,7 +487,7 @@ def _render_quiet(preset, s, on_pick) -> None:
             on_pick(preset)
         link = _hub_or_platform(s)
         if link:
-            a[1].link_button(f"{link[0].split()[0]} ↗", link[1], use_container_width=True)
+            a[1].link_button(link[0].split()[0], link[1], use_container_width=True)
 
 
 # ==================================================== Live · every league at once
@@ -678,7 +678,8 @@ def _live_all_body(presets, *, bound_auto: bool, bound_every: int) -> None:
         st.session_state.setdefault(okey, False)
         with st.container(key=f"la_wrap_{lid}"):
             h = st.columns([0.45, 12])
-            if h[0].button("▾" if st.session_state[okey] else "▸", key=f"la_t_{lid}",
+            if h[0].button("Hide lineups" if st.session_state[okey] else "Show lineups",
+                           key=f"la_t_{'open' if st.session_state[okey] else 'shut'}_{lid}",
                            help="Show this league's lineups"):
                 st.session_state[okey] = not st.session_state[okey]
                 rerun_here()

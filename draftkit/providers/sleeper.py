@@ -1,6 +1,7 @@
 """Sleeper provider — wraps the thin Sleeper client as a uniform Provider."""
 from __future__ import annotations
 
+from ..names import league_name
 from .. import scoring as _sc
 
 from typing import List
@@ -60,7 +61,7 @@ class SleeperProvider(Provider):
             platform="sleeper",
             league_id=self.league_id,
             season=int(lg.get("season") or self.season),
-            name=lg.get("name") or "Sleeper League",
+            name=league_name(lg.get("name")) or "Sleeper League",
             num_teams=n_teams or 12,
             draft_rounds=rounds,
             scoring=_scoring_label(lg),

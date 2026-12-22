@@ -5,6 +5,7 @@ from __future__ import annotations
 import streamlit as st
 
 from ..providers.espn import EspnAuthError
+from .icons import icon
 from .. import boardsync as BS
 from .. import config as _cfg
 from . import components as C
@@ -499,7 +500,7 @@ def _live(ctx, *, bound_auto: bool) -> None:
             tpm = reg.meta(rec_row["pid"])
             _rc = st.columns([3.4, 1])
             with _rc[0]:
-                st.markdown(f'<div class="dr-rec">★ <b>{rec_row["name"]}</b> ({tpm.position} · {tpm.team}) '
+                st.markdown(f'<div class="dr-rec">{icon("star")} <b>{rec_row["name"]}</b> ({tpm.position} · {tpm.team}) '
                             f'— <span class="why">{why}</span></div>',
                             unsafe_allow_html=True)
             with _rc[1]:

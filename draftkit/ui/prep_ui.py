@@ -159,13 +159,13 @@ def render(ctx, summary=None) -> None:
     with row1[1], st.container(key=f"pc2_{lid}"):
         kept, expected, _ = _keeper_progress(ctx)
         st.markdown(
-            f'<div class="pk-t">Keepers{" ↗" if hub else ""}</div>'
+            f'<div class="pk-t">Keepers</div>'
             f'<div class="pk-m">{"Lives in the " + hub[0] if hub else "not a keeper league"}</div>'
             f'<div class="pk-n {"pk-ok" if kept else "pk-nil"}">'
             f'{f"{kept} locked league-wide. Read-only here." if kept else "Nothing submitted yet."}'
             f'</div>', unsafe_allow_html=True)
         if hub:
-            st.link_button(f"Open {hub[0]} ↗", hub[1], use_container_width=True)
+            st.link_button(f"Open {hub[0]}", hub[1], use_container_width=True)
 
     stages = DS.stages_for(lid)
     with row1[2], st.container(key=f"pc3_{lid}"):

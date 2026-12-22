@@ -11,6 +11,13 @@ import math
 from typing import Callable, List, Optional
 
 from .. import theme
+from ..names import plural
+from .icons import PATHS, delta as _delta, icon
+
+
+def mark(name: str) -> str:
+    """An icon by name; anything that isn't one is drawn as the text it is."""
+    return icon(name) if name in PATHS else _esc(name)
 
 
 def board_pos_rank(board, registry) -> dict:
@@ -504,10 +511,10 @@ def roster_balance_html(my_pids: list, roster_slots: List[str], registry) -> str
         label, cls = "Thin at RB", "bal-warn"
     elif wr <= 1 and n >= 6:
         label, cls = "Thin at WR", "bal-warn"
-    icon = "✓" if cls == "bal-ok" else "⚠"
+    mk = icon("check" if cls == "bal-ok" else "triangle-alert", small=True)
     detail = " · ".join(f"{p} {have.get(p, 0)}" for p in ("QB", "RB", "WR", "TE")
                         if have.get(p, 0) or p in ("RB", "WR"))
-    return (f'<div class="dr-balance"><span class="bal-chip {cls}">{icon} {label}</span>'
+    return (f'<div class="dr-balance"><span class="bal-chip {cls}">{mk} {label}</span>'
             f'<span class="bal-detail">{detail}</span></div>')
 
 
@@ -515,13 +522,13 @@ def status_html(pick_no: int, n: int, on_clock_name: str, is_yours: bool,
                 picks_until_me: int | None = None) -> str:
     rd = (pick_no - 1) // n + 1
     inrd = (pick_no - 1) % n + 1
-    clk = ('<span class="yours">YOUR PICK</span>' if is_yours
+    clk = ('<span class="yours">Your pick</span>' if is_yours
            else f'<span class="clk">On the clock: <b>{on_clock_name}</b></span>')
     until = ""
     if not is_yours and picks_until_me is not None and picks_until_me > 0:
         until = f'<span class="clk"><b>{picks_until_me}</b> until you</span>'
     return (f'<div class="dr-status"><span class="rd">{pick_no}'
-            f'<small>OVERALL</small></span>'
+            f'<small>overall</small></span>'
             f'<span class="clk">Round <b>{rd}</b> · Pick <b>{rd}.{inrd:02d}</b></span>'
             f'{clk}{until}</div>')
 
@@ -532,9 +539,9 @@ def _value_chip(adp: float | None, current_pick: int | None) -> str:
         return ""
     diff = adp - current_pick     # positive = falling past ADP = value
     if diff >= 8:
-        return f'<span class="vchip value">▼ +{int(diff)}</span>'
+        return f'<span class="vchip value">+{int(diff)}</span>'
     if diff <= -8:
-        return f'<span class="vchip reach">▲ {int(diff)}</span>'
+        return f'<span class="vchip reach">{int(diff)}</span>'
     return ""
 
 
@@ -564,19 +571,19 @@ def avail_html(rows, drafted, registry, adp_rank: Callable, *, pos_rank=None,
         if r["tier"] != last_tier:
             c = tier_color(r["tier"])
             body.append(f'<tr class="tierband" style="background:{c}"><td colspan="4" '
-                        f'style="color:#fff">TIER {r["tier"]}</td></tr>')
+                        f'style="color:#fff">Tier {r["tier"]}</td></tr>')
             last_tier = r["tier"]
         pm = registry.meta(r["pid"])
         if is_taken:
             body.append(
                 f'<tr class="drafted"><td class="r">{r["rank"]}</td>'
                 f'<td>{theme.img_tag(r["pid"])}<b>{r["name"]}</b>'
-                f'<span class="drafted-tag">DRAFTED</span>'
+                f'<span class="drafted-tag">drafted</span>'
                 f'<div class="pp">{pm.position} · {pm.team}</div></td>'
                 f'<td class="a">—</td><td class="sv"></td></tr>')
             continue
         rec = ' class="rec"' if (recommend and first) else ""
-        badge = '<span class="recbadge">★ PICK</span>' if (recommend and first) else ""
+        badge = '<span class="recbadge">Pick</span>' if (recommend and first) else ""
         first = False
         adp = adp_rank(pm.name, pm.position)
         adp_disp = int(adp) if adp else "—"
@@ -645,7 +652,7 @@ def grid_html(pick_pids, n, slot_names, my_slot, current_pick, rounds, registry,
                 klass += " traded"
                 onm = slot_names[actual] if actual < len(slot_names) else f"T{actual + 1}"
                 short = (onm.split()[0] if onm.split() else onm)[:8]
-                trade_badge = f'<span class="dr-trade" title="Traded to {onm}">⇄{short}</span>'
+                trade_badge = f'<span class="dr-trade" title="Traded to {onm}">to {short}</span>'
             is_now = overall == current_pick
             # a stable id on whichever cell is the current pick, so a tiny script
             # (see current_pick_scroll_html) can find and scroll to it after every
@@ -701,7 +708,7 @@ def turn_alert_html(is_my_turn: bool, picks_until: int = 0) -> str:
     import json as _json
     base = "Bloody Sunday"
     if is_my_turn:
-        title = "⏰ YOUR PICK — " + base
+        title = "Your pick — " + base
     elif picks_until:
         title = f"{picks_until} until your pick — {base}"
     else:
@@ -764,7 +771,7 @@ def recent_ticker_html(picks_by_overall, registry, n=7) -> str:
         pm = registry.meta(pid)
         chips.append(f'<span class="tk-chip pos-{pm.position}"><b>{ov}</b> '
                      f'{short_name(pm.name)} <small>{pm.position}</small></span>')
-    return ('<div class="dr-ticker"><span class="tk-l">RECENT</span>'
+    return ('<div class="dr-ticker"><span class="tk-l">Recent</span>'
             + "".join(chips) + "</div>")
 
 
@@ -959,10 +966,10 @@ def needs_strip_html(my_pids, roster_slots, registry) -> str:
         for i in range(total):
             filled = i < got
             cls = "ns-fill" if filled else "ns-open"
-            chips.append(f'<span class="ns-chip {cls} ns-{s}">{"✓ " if filled else ""}{s}</span>')
+            chips.append(f'<span class="ns-chip {cls} ns-{s}">{icon("check", small=True) + " " if filled else ""}{s}</span>')
     open_n = sum(1 for s in order for i in range(need.get(s, 0))
                  if not (i < (min(flex_pool, need.get(s, 0)) if s == "FLEX" else have.get(s, 0))))
-    head = "Starters set ✓" if open_n == 0 else f"Need {open_n}"
+    head = "Starters set" if open_n == 0 else f"Need {open_n}"
     return (f'<div class="dr-needs"><span class="ns-h">{head}</span>'
             + "".join(chips) + "</div>")
 
@@ -986,7 +993,7 @@ def rookie_history_html(rookie_curve, registry, adp_pool, *, limit=6) -> str:
         adp = p["adp"]
         delta = adp - slot                      # positive = league drafts him earlier
         pm = registry.meta(p["pid"])
-        chip = (f'<span class="rh-up">▲{int(round(delta))}</span>' if delta >= 2
+        chip = (f'<span class="rh-up">+{int(round(delta))}</span>' if delta >= 2
                 else f'<span class="rh-flat">≈</span>')
         rows.append(
             f'<div class="rh-row pos-{pm.position}">{theme.img_tag(p["pid"], "rh-img")}'
@@ -1082,9 +1089,9 @@ def steals_traps_html(steals, traps, registry) -> str:
         return ""
     s_html = "".join(cell(x, "+", "steal") for x in steals) or '<div class="st-none">—</div>'
     t_html = "".join(cell(x, "−", "trap") for x in traps) or '<div class="st-none">—</div>'
-    return ('<div class="st-wrap"><div class="st-col"><div class="st-head steal">STEALS '
+    return ('<div class="st-wrap"><div class="st-col"><div class="st-head steal">Steals '
             '<small>falling past value</small></div>' + s_html + '</div>'
-            '<div class="st-col"><div class="st-head trap">TRAPS <small>going too early</small>'
+            '<div class="st-col"><div class="st-head trap">Traps <small>going too early</small>'
             '</div>' + t_html + '</div></div>')
 
 
@@ -1323,7 +1330,7 @@ def picks_feed_html(board, pick_no, n, rounds, slot_names, my_slot, owner_fn,
             rows.append(
                 f'<div class="{cls} yours"><div class="pf-l"><span class="pf-pk">{pklbl}</span>'
                 f'<span class="pf-mgr">Your Team</span></div>'
-                f'<div class="pf-yours">Your Pick!</div></div>')
+                f'<div class="pf-yours">Your pick</div></div>')
         else:
             needs = need_map.get(slot, set())
             pills = "".join(f'<span class="pf-need pos-{p}">{p}</span>'
@@ -1338,7 +1345,7 @@ def picks_feed_html(board, pick_no, n, rounds, slot_names, my_slot, owner_fn,
                 ppm = registry.meta(pred)
                 # if YOU have him queued, this opponent may snipe him — flag it
                 yours = str(pred) in queued
-                tag = ('<span class="pf-snipe">★ your queue</span>' if yours
+                tag = ('<span class="pf-snipe">your queue</span>' if yours
                        else '<span class="pf-likely">likely</span>')
                 pred_html = (
                     f'<div class="pf-player pf-pred{" pf-warn" if yours else ""}">'
@@ -1443,7 +1450,7 @@ def cheat_sheet_html(board_rows, registry, survival_fn=None, *, per_pos=14,
             if str(r["pid"]) in taken:
                 cells.append(
                     f'<div class="cs-row drafted"><span class="cs-nm">{r["name"]}</span>'
-                    f'<span class="drafted-tag">DRAFTED</span></div>')
+                    f'<span class="drafted-tag">drafted</span></div>')
                 continue
             sv = survival_fn(r["pid"]) if survival_fn else None
             chip = ""
@@ -1522,9 +1529,9 @@ def juice_colhead_html() -> str:
     """Column header for the Juice's Value rows (see ``juice_row_html``) — a plain
     grid div so it lines up with each row's own grid, same trick as ``sg-colhead``
     lining up with ``sg-row`` in the Suggestions tab."""
-    return ('<div class="jc-colhead"><span></span><span>PLAYER</span>'
+    return ('<div class="jc-colhead"><span></span><span>Player</span>'
             '<span class="c">ADP</span><span class="c">ECR</span>'
-            '<span class="c">&Delta;</span><span class="r">LANDMINE</span></div>')
+            '<span class="c">&Delta;</span><span class="r">Landmine</span></div>')
 
 
 def juice_row_html(r, *, is_taken=False) -> str:
@@ -1545,7 +1552,7 @@ def juice_row_html(r, *, is_taken=False) -> str:
         return (f'<div class="jc-row drafted"><span class="jc-rk">{rank_disp}</span>'
                 f'<span class="jc-who">{theme.img_tag(pid)}<span class="jc-nm-wrap">'
                 f'<span class="jc-nm">{name}</span>'
-                f'<span class="drafted-tag">DRAFTED</span>'
+                f'<span class="drafted-tag">drafted</span>'
                 f'<div class="pp">{pos} · {team}</div></span></span>'
                 f'<span class="c">—</span><span class="c">—</span><span class="c">—</span>'
                 f'<span class="r"></span></div>')
@@ -1566,7 +1573,7 @@ def juice_row_html(r, *, is_taken=False) -> str:
     if lm is not None:
         c = "var(--red)" if lm >= 7 else ("var(--amber)" if lm >= 5 else "var(--green)")
         lm_html = (f'<div class="lm-wrap" title="Landmine risk {lm:.1f}/10">'
-                   f'<span style="color:{c};font-weight:800">{lm:.1f}</span>'
+                   f'<span style="color:{c};font-weight:600">{lm:.1f}</span>'
                    f'<div class="lm-track"><i style="width:{min(100, lm * 10):.0f}%;'
                    f'background:{c}"></i></div></div>')
     return (f'<div class="jc-row"><span class="jc-rk">{rank_disp}</span>'
@@ -1677,7 +1684,7 @@ def by_position_html(board_avail, registry, adp_rank, pos_rank, current_pick,
             if show_tiers:
                 t = pos_tier.get(str(r["pid"]))
                 if t is not None and t != last_t:
-                    out.append(tier_band(f"{pos} TIER {t}", t))
+                    out.append(tier_band(f"{pos} tier {t}", t))
                     last_t = t
             adp = adp_rank(pm.name, pm.position)
             adp_s = int(adp) if adp else "—"
@@ -1992,7 +1999,7 @@ def week_hero_html(*, me_name, me_sub, me_pts, opp_name, opp_sub, opp_pts, week,
         + (f'<div class="ws2-tiles">{th}</div>' if th else "") + '</div>')
 
 
-def action_html(tone, icon, title, detail, number=None, number_label="") -> str:
+def action_html(tone, name, title, detail, number=None, number_label="") -> str:
     """One thing to do, with the number that says how much it is worth.
 
     Colour is spent ONLY here and only on tone — which is what lets a settled
@@ -2001,7 +2008,7 @@ def action_html(tone, icon, title, detail, number=None, number_label="") -> str:
     n = (f'<div class="n">{_esc(number)}<small>{_esc(number_label)}</small></div>'
          if number is not None else '<div class="n"></div>')
     return (f'<div class="ws2-act{(" " + tone) if tone else ""}">'
-            f'<span class="ws2-ic">{icon}</span>'
+            f'<span class="ws2-ic">{mark(name)}</span>'
             f'<div><div class="t">{title}</div><div class="d">{detail}</div></div>{n}</div>')
 
 
@@ -2182,7 +2189,7 @@ def all_band_html(*, kicker, title, sub, points, record) -> str:
 
 
 def all_alert_html(*, title, detail, badge) -> str:
-    return ('<div class="la-alert"><div class="ic">◉</div>'
+    return (f'<div class="la-alert"><div class="ic">{icon("target")}</div>'
             f'<div><div class="t">{_esc(title)}</div><div class="d">{_esc(detail)}</div></div>'
             f'<div class="n">{_esc(badge)}</div></div>')
 
@@ -2233,7 +2240,7 @@ def all_row_html(lg) -> str:
                  f'<span>{r["pts"]:.1f}</span></div>' for r in lg.get("on_now", [])[:3])
     return (f'<div class="la-row {lg.get("tone", "")}">'
             f'<div class="nm"><b>{_esc(lg["name"])}</b>'
-            f'<span>{_esc(lg.get("platform", ""))}{" · " + lg["record"] if lg.get("record") else ""}</span></div>'
+            f'<span>{_esc({"espn": "ESPN"}.get(lg.get("platform"), str(lg.get("platform", "")).capitalize()))}{" · " + lg["record"] if lg.get("record") else ""}</span></div>'
             f'<div class="mu"><div class="side"><b>{_esc(lg["me_name"])}</b>'
             f'<span>{lg["me_pts"]:.1f}</span></div>'
             f'<div class="d"><b class="{"up" if marg >= 0 else "dn"}">{marg:+.1f}</b>'
@@ -2384,10 +2391,10 @@ _KIND_TONE = {"LOCK": "ib-lock", "LINEUP": "ib-lineup", "CLAIM": "ib-claim"}
 def inbox_head_html(n: int, next_lock: str = "") -> str:
     """"3 things need you" — or, with nothing to do, says so and stops."""
     if not n:
-        return ('<div class="ib-head"><div class="k">TODAY</div>'
+        return ('<div class="ib-head"><div class="k">Today</div>'
                 '<div class="t">Nothing needs you</div>'
                 f'<div class="s">{_esc(next_lock or "Every lineup is set and no claim is worth making.")}</div></div>')
-    return ('<div class="ib-head"><div class="k">TODAY'
+    return ('<div class="ib-head"><div class="k">Today'
             + (f' · {_esc(next_lock)}' if next_lock else "") + '</div>'
             f'<div class="t">{n} thing{"s" if n != 1 else ""} need{"" if n != 1 else "s"} you</div>'
             '<div class="s">Across every league, in the order they lock.</div></div>')
@@ -2402,7 +2409,7 @@ def inbox_item_html(it: dict) -> str:
     tone = _KIND_TONE.get(it.get("kind"), "")
     g = float(it.get("gain") or 0)
     gain = (f'<div class="ib-gain {"dn" if g < 0 else ""}">{g:+.1f}</div>' if abs(g) >= 0.05 else "")
-    return (f'<div class="ib-item {tone}"><div class="ib-tag"><span class="ib-kind">{_esc(it.get("kind", ""))}</span>'
+    return (f'<div class="ib-item {tone}"><div class="ib-tag"><span class="ib-kind">{_esc(str(it.get("kind", "")).capitalize())}</span>'
             f'<span class="ib-lg">{_esc(it.get("league", ""))}</span>'
             f'<span class="ib-when">{_esc(it.get("when", ""))}</span></div>'
             f'<div class="ib-row">{h2h_face_html(it.get("pid"), it.get("team") or "", "l")}'
@@ -2443,8 +2450,8 @@ def keeper_tray_html(keeps, reg_max: int, rook_max: int) -> str:
                              f'<b>R{r["cost_round"]}</b><span>{_esc(r["name"].split()[-1])}</span></div>')
             else:
                 cells.append(f'<div class="kt-slot {kind} empty"><div class="kt-empty"></div><b>—</b><span>open</span></div>')
-    return (f'<div class="kt-tray"><div class="kt-k">YOUR {reg_max + rook_max} FOR NEXT YEAR · '
-            f'{reg_max} REGULAR + {rook_max} ROOKIE</div>'
+    return (f'<div class="kt-tray"><div class="kt-k">Your {reg_max + rook_max} for next year · '
+            f'{reg_max} regular + {rook_max} rookie</div>'
             f'<div class="kt-slots" style="grid-template-columns:repeat({reg_max + rook_max},1fr)">'
             + "".join(cells) + '</div></div>')
 
@@ -2452,7 +2459,7 @@ def keeper_tray_html(keeps, reg_max: int, rook_max: int) -> str:
 def keeper_card_html(r: dict) -> str:
     """One player's whole price ladder, with the verdict and why."""
     v = r.get("verdict")
-    verdict = {"keep": ("KEEP", "g"), "blocked": ("DONE", "m")}.get(v, ("CUT", "d"))
+    verdict = {"keep": ("Keep", "g"), "blocked": ("Done", "m")}.get(v, ("Cut", "d"))
     sur = r.get("surplus")
     sub = (f'{sur:+d} value' if isinstance(sur, int) else (f"worth pick {r['worth']:.0f}"
                                                           if r.get("worth") else "unranked"))
@@ -2463,7 +2470,7 @@ def keeper_card_html(r: dict) -> str:
             cls += " adp"
         steps.append(f'<div class="kl-st {cls}"><span>{_esc(st["season"])}</span><b>{_esc(st["price"])}</b></div>')
         if i < len(r["ladder"]) - 1:
-            steps.append('<div class="kl-ar">→</div>')
+            steps.append(f'<div class="kl-ar">{icon("arrow-right", small=True)}</div>')
     return (f'<div class="kl-card {v or ""}"><div class="kl-head">'
             f'{h2h_face_html(r.get("face"), r.get("team") or "", "l")}'
             f'<div class="kl-who"><b>{_esc(r["name"])}</b><span>{_esc(r.get("note") or "")}</span></div>'
@@ -2518,7 +2525,7 @@ def waiver_recap_html(rec: dict, *, when: str, left: int, budget: int, rows: lis
     and `sugg` ({low, high} or None)."""
     won = [r for r in rows if r["won"]]
     spent = sum(r["bid"] for r in won)
-    head = (f'<div class="wr-head"><div class="wr-k">WAIVERS RAN · {_esc(when.upper())}</div>'
+    head = (f'<div class="wr-head"><div class="wr-k">Waivers ran {_esc(when)}</div>'
             f'<div class="wr-t">Won {len(won)} of {len(rows)}</div>'
             f'<div class="wr-s">${spent} spent · ${int(left)} left of ${int(budget)}</div></div>')
     items = []
@@ -2527,7 +2534,7 @@ def waiver_recap_html(rec: dict, *, when: str, left: int, budget: int, rows: lis
         stxt = f' · we suggested ${sg["low"]}–{sg["high"]}' if sg.get("high") else ""
         ru = r.get("runner_up")
         if r["won"]:
-            kind, cls = "WON", "won"
+            kind, cls = "Won", "won"
             sub = ((f'runner-up bid ${ru}' if ru is not None else "nobody else bid") + stxt)
             if ru is None:
                 note = (f"Uncontested — ${r['bid']} more than it needed." if r["bid"]
@@ -2537,10 +2544,10 @@ def waiver_recap_html(rec: dict, *, when: str, left: int, budget: int, rows: lis
             else:
                 note = f"${r['bid'] - ru - 1} more than it took to beat the runner-up."
         else:
-            kind, cls = "LOST", "lost"
+            kind, cls = "Lost", "lost"
             who = r.get("winner_name") or "someone"
             sub = ((f'{who} won it at ${r.get("win_bid") or 0}' if r.get("winner") is not None
-                    else "no claim on him went through") + f' · {r["bidders"]} bids' + stxt)
+                    else "no claim on him went through") + f' · {plural(r["bidders"], "bid")}' + stxt)
             need = (r.get("win_bid") or 0) + 1 if r.get("win_bid") is not None else None
             note = (f"It would have taken ${need}." if need is not None
                     else "Every claim failed — usually a roster limit or a drop that was already gone. Still a free agent.")
@@ -2548,16 +2555,15 @@ def waiver_recap_html(rec: dict, *, when: str, left: int, budget: int, rows: lis
                 note += f" That's above the ${sg['high']} the market usually needs here — an outlier."
         items.append(
             f'<div class="wr-item {cls}"><div class="wr-tag"><span class="kind">{kind}</span>'
-            f'<span class="nm">{_esc((r.get("name") or "").upper())}</span>'
             f'<span class="amt">${r["bid"]}</span></div>'
             f'<div class="wr-row">{h2h_face_html(r.get("face"), r.get("team") or "", "l")}'
             f'<div class="wr-txt"><b>{_esc(r.get("name") or "")}</b><span>{_esc(sub)}</span></div></div>'
             f'<div class="wr-note">{_esc(note)}</div></div>')
     s = rec.get("season") or {}
-    tally = (f'<div class="wr-season"><div class="wr-k">YOUR BIDS THIS SEASON</div><div class="wr-tiles">'
-             f'<div><span>WON</span><b>{s.get("won", 0)} of {s.get("tried", 0)}</b><em>claims</em></div>'
-             f'<div><span>PAID</span><b>${s.get("paid", 0)}</b><em>total</em></div>'
-             f'<div><span>OVERPAID</span><b class="{"g" if s.get("over", 0) <= 5 else "a"}">${s.get("over", 0)}</b>'
+    tally = (f'<div class="wr-season"><div class="wr-k">Your bids this season</div><div class="wr-tiles">'
+             f'<div><span>Won</span><b>{s.get("won", 0)} of {s.get("tried", 0)}</b><em>claims</em></div>'
+             f'<div><span>Paid</span><b>${s.get("paid", 0)}</b><em>total</em></div>'
+             f'<div><span>Overpaid</span><b class="{"g" if s.get("over", 0) <= 5 else "a"}">${s.get("over", 0)}</b>'
              f'<em>over the runner-up</em></div></div></div>')
     return f'<div class="wr">{head}{"".join(items)}{tally}</div>'
 
@@ -2590,17 +2596,17 @@ def season_arc_html(*, pct: int, record: str, seeds: list, playoff_teams: int,
         f'<em>{_esc((w.get("opp_name") or "")[:7])}</em></div>' for w in weeks)
     card = ""
     if must and lev(must) >= 3:
-        card = (f'<div class="sa-must"><div class="sa-mk"><span>BIGGEST GAME</span>'
-                f'<b>WEEK {must["week"]} · vs {_esc(must.get("opp_name") or "")}</b>'
+        card = (f'<div class="sa-must"><div class="sa-mk"><span>Biggest game</span>'
+                f'<b>Week {must["week"]} · vs {_esc(must.get("opp_name") or "")}</b>'
                 f'<em>{must["p_win"]}%</em></div>'
                 f'<div class="sa-mn">Win it and your odds go to <b class="g">{must["if_win"]}%</b>; '
                 f'lose and they drop to <b class="d">{must["if_lose"]}%</b>. '
                 f'No other game is both this close and this decisive.</div></div>')
     return (f'<div class="sa">'
-            f'<div class="sa-box"><div class="sa-k">WHERE YOU FINISH · {record} NOW · {n_sims:,} SEASONS</div>'
+            f'<div class="sa-box"><div class="sa-k">Where you finish · {record} now · {n_sims:,} seasons played out</div>'
             f'<div class="sa-seeds">{bars}</div>'
             f'<div class="sa-cap">Top {playoff_teams} make it. Most likely: <b>{_ordinal(likely)}</b>.</div></div>'
-            f'<div class="sa-k" style="margin:12px 0 7px">WEEK BY WEEK · YOUR WIN %</div>'
+            f'<div class="sa-k" style="margin:12px 0 7px">Week by week, your win %</div>'
             f'<div class="sa-strip" style="grid-template-columns:repeat({max(1, len(weeks))},1fr)">{strip}</div>'
             f'{card}</div>')
 
@@ -2637,10 +2643,10 @@ def start_sit_html(A: dict, B: dict, wp, n_def: int = 32, dvp_label: str = "this
 
     def side(p, cls):
         lo, md, up = (100 * p["floor"] / hi, 100 * p["mean"] / hi, 100 * p["ceil"] / hi)
-        tag = ("STARTING" if p["starting"] else "BENCH") + (f' · {p["when"]}' if p.get("when") else "")
+        tag = ("Starting" if p["starting"] else "Bench") + (f' · {p["when"]}' if p.get("when") else "")
         note = matchup(p) + (" · plays later" if p is late else "")
         ph = _img(p.get("face"), "xd-ph")
-        txt = (f'<div class="xd-t{" r" if cls == "op" else ""}"><span>{_esc(tag.upper())}</span>'
+        txt = (f'<div class="xd-t{" r" if cls == "op" else ""}"><span>{_esc(tag)}</span>'
                f'<b title="{_esc(p["name"])}">{_esc(p["name"].split()[-1] if len(p["name"]) > 14 else p["name"])}</b>'
                f'<em>{p["mean"]:.1f}</em>'
                f'<div class="xd-rg"><i style="left:{lo:.1f}%;width:{max(2.0, up - lo):.1f}%"></i>'
@@ -2656,12 +2662,12 @@ def start_sit_html(A: dict, B: dict, wp, n_def: int = 32, dvp_label: str = "this
         call = f'Start {better["name"]}'
     if wp:
         d = abs(wp[0] - wp[1])
-        mid = (f'<span class="xd-k">EDGE</span><b>{d}</b><em>points of win %</em>'
+        mid = (f'<span class="xd-k">Edge</span><b>{d}</b><em>points of win %</em>'
                f'<i>{_esc(call)}</i><small>start {_esc(A["name"].split()[-1])} {wp[0]}% · '
                f'start {_esc(B["name"].split()[-1])} {wp[1]}%</small>')
     else:
         d = abs(A["mean"] - B["mean"])
-        mid = f'<span class="xd-k">EDGE</span><b>{d:.1f}</b><em>projected points</em><i>{_esc(call)}</i>'
+        mid = f'<span class="xd-k">Edge</span><b>{d:.1f}</b><em>projected points</em><i>{_esc(call)}</i>'
     return (f'<div class="xd">{side(red, "me")}<div class="xd-m">{mid}</div>{side(black, "op")}</div>')
 
 
@@ -2683,7 +2689,7 @@ def lottery_html(rows: list, *, weights: list, chase: tuple, season: int) -> str
                    f'<span>last {pa["worst"]}% · in the Chase {pa["in_chase"]}% · win it {pa["chase_win"]}%</span></div>'
                    f'<div class="lt-bars">{bars}</div></div>')
     lo, hi = chase
-    return (f'<div class="sa-box lt"><div class="sa-k">{season} DRAFT LOTTERY · YOUR SELECTION ODDS</div>'
+    return (f'<div class="sa-box lt"><div class="sa-k">{season} draft lottery: your selection odds</div>'
             + "".join(out)
             + f'<div class="sa-cap">The Chase for the Pick is seeds <b>{lo}–{hi}</b> ({lo} v {hi}, {lo + 1} v {hi - 1}) '
               f'and its winner gets <b>{weights[0]}</b> balls; the worst record gets {weights[1]}, and it halves from '
@@ -2718,12 +2724,15 @@ def hero_html(kick: str, num, line: str, *, photo=None, grid=None, red: bool = F
 
 # ---------------------------------------------------------------------------
 # The scoreboard, the slot rows, the swing cards and the League pieces: the
-# hero language (Anton numerals, Playfair lines, your side red, theirs ink)
+# hero language (Anton numerals, your side red, theirs ink)
 # carried into the screens that are a game rather than a list.
 _THUMB = "https://sleepercdn.com/content/nfl/players/thumb/{}.jpg"
 
 
 def _img(pid, cls):
+    # a defense's id is its team code: there is no photo there, only a logo
+    if pid and str(pid).isalpha():
+        return f'<img class="{cls} logo" src="{_SLEEPER_TM % _esc(str(pid).lower())}" alt="" loading="lazy">'
     return (f'<img class="{cls}" src="{_THUMB.format(_esc(pid))}" alt="" loading="lazy">'
             if pid else f'<span class="{cls} none"></span>')
 
@@ -2873,7 +2882,7 @@ def lineup_one_html(rows, *, head: str, hot: bool = False, top: float = 0.0) -> 
     for r in rows:
         p = float(r.get("pts") or 0)
         st_ = r.get("state") or ""
-        tag = {"in": "IN", "mv": "MOVED"}.get(st_, "")
+        tag = {"in": "in", "mv": "moved"}.get(st_, "")
         out.append(
             f'<div class="xl{" " + st_ if st_ else ""}"><span class="xl-s">{_esc(r["slot"])}</span>'
             f'{_img(r.get("pid"), "xl-f")}'
@@ -2980,5 +2989,5 @@ def sweep_html(leagues, age=None) -> str:
                 + (f'<u>{_esc(r["sub"])}</u>' if r.get("sub") else "") + "</span>" for r in rows)
         out.append(f'<div class="sw-r"><span class="sw-l">{_esc(name)}</span><div class="sw-cs">{chips}</div></div>')
     fresh = f' · injury report {age} min old' if age is not None else ""
-    return (f'<div class="sw"><div class="sw-h"><b>SWEEP</b><span>{n} starter{"s" if n != 1 else ""} to check before kickoff'
+    return (f'<div class="sw"><div class="sw-h"><b>Sweep</b><span>{n} starter{"s" if n != 1 else ""} to check before kickoff'
             f' — designations and weather, in kickoff order{fresh}</span></div>{"".join(out)}</div>')

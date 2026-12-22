@@ -13,6 +13,7 @@ from typing import Dict, List, Optional
 
 import requests
 
+from ..names import league_name
 from ..adp.base import BROWSER_HEADERS
 from .base import LeagueMeta, Pick, Provider, Team
 
@@ -93,7 +94,7 @@ class EspnProvider(Provider):
             platform="espn",
             league_id=self.league_id,
             season=self.season,
-            name=s.get("name") or "ESPN League",
+            name=league_name(s.get("name")) or "ESPN League",
             num_teams=int(s.get("size") or len(d.get("teams") or []) or 10),
             draft_rounds=rounds,
             scoring=_scoring_label(s),

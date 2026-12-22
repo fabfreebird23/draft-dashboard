@@ -4,6 +4,7 @@ from __future__ import annotations
 import streamlit as st
 
 from .. import draft_history, theme
+from .icons import icon
 from . import components as C
 from . import playercard as PC
 from . import sleeper_handoff as SH
@@ -780,11 +781,11 @@ def steals_traps_widget(steals, traps, registry, key_prefix, on_click) -> None:
     (over-drafted). Each row's tooltip explains the number."""
     cols = st.columns(2, gap="small")
     blocks = [
-        ("STEALS", "steals", steals, "+",
+        ("Steals", "steals", steals, "+",
          "Undervalued: their value rank (VORP) is better than where they're drafted "
          "(ADP). The number is how many spots they're falling past their worth — a "
          "bargain if they reach you."),
-        ("TRAPS", "traps", traps, "−",
+        ("Traps", "traps", traps, "−",
          "Overvalued: they're drafted (ADP) earlier than their value rank (VORP) "
          "warrants. The number is how many spots they're being over-drafted — usually "
          "a reach to avoid."),
@@ -792,7 +793,7 @@ def steals_traps_widget(steals, traps, registry, key_prefix, on_click) -> None:
     for col, (head, cls, items, sym, helptext) in zip(cols, blocks):
         with col:
             st.markdown(f'<div class="st-head {("steal" if cls=="steals" else "trap")}" '
-                        f'title="{helptext}">{head} ⓘ</div>', unsafe_allow_html=True)
+                        f'title="{helptext}">{head} {icon("info", small=True)}</div>', unsafe_allow_html=True)
             with st.container(key=f"{key_prefix}_{cls}"):
                 if not items:
                     st.caption("—")

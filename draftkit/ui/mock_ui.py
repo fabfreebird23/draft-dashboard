@@ -8,6 +8,7 @@ import time
 import streamlit as st
 
 from .. import positional as PZ
+from .icons import icon
 from .. import draft_history
 from . import components as C
 from .widgets import (juice_tab, predict_upcoming, predictor_widget, queue_manager,
@@ -572,7 +573,7 @@ def render(ctx, state_suffix: str = "") -> None:
         if rec_row:
             rpm = reg.meta(rec_row["pid"])
             cue = "Draft him, or ★ to queue" if can_draft else "your top target"
-            st.markdown(f'<div class="dr-rec">★ <b>{rec_row["name"]}</b> ({rpm.position} · {rpm.team}) '
+            st.markdown(f'<div class="dr-rec">{icon("star")} <b>{rec_row["name"]}</b> ({rpm.position} · {rpm.team}) '
                         f'— <span class="why">{rec_tag}</span> · <i>{cue}</i></div>',
                         unsafe_allow_html=True)
         if strategy and strategy != "Balanced":

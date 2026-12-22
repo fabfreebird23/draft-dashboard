@@ -891,7 +891,7 @@ def _week_line() -> str:
         ph = ""
     lab = _WV.phase_label(ph)
     live = ph in ("live", "late")
-    return (f'<b>Week {wk}</b> · {day}' + (f' · <span class="{"on" if live else ""}">{lab}</span>' if lab else ""))
+    return (f'<b>Week {wk}</b> · {day}' + (f'<span class="tb-ph{" on" if live else ""}"> · {lab}</span>' if lab else ""))
 
 
 # A typographic dot the CSS colours, not a coloured emoji: the emoji set the
@@ -1127,7 +1127,7 @@ def main():
                + " · ".join(f"{lbl} {val}" for lbl, _s, val, _o, _w in checks) + '">'
                + "".join(f'<i style="background:{_tone(ok, warn)}"></i>'
                          for _l, _s, _v, ok, warn in checks)
-               + f'<span>{cl_label}</span></span>')
+               + f'<span>{cl_label[:1].upper() + cl_label[1:]}</span></span>')
 
     # Two pills, not four. The mock fit three plus the cluster at 1320px; the real
     # pane is narrower, and a fourth pushed the group left over the phase control.
