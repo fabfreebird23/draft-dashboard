@@ -45,7 +45,7 @@ def copy_button(name: str, key: str, label: str = "Draft on Sleeper",
   #b:hover{{filter:brightness(1.12)}}
   #b.ok{{background:#12312a;border-color:#1f5a46;color:#7fd8b4}}
   #f{{width:100%;box-sizing:border-box;font:700 12.5px/1 inherit;padding:9px 10px;border-radius:8px;
-     background:#232022;border:1px solid #ff336c;color:#f2eef0}}
+     background:#232022;border:1px solid #e8545f;color:#f2eef0}}
   #h{{font:600 10.5px/1.3 -apple-system,sans-serif;color:#f0b357;margin-top:3px}}
 </style>
 <button id="b">{label}</button>

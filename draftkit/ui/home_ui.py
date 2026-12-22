@@ -325,9 +325,8 @@ def _render_pulse(presets, on_pick) -> None:
                         chips=p.get("chips") or [], tone=p.get("tone", "")),
                         unsafe_allow_html=True)
             with c2:
-                hot = p.get("action") in ("Fix lineup", "Decide", "Claim")
                 if st.button(p.get("action") or "Open", key=f"hmrow_go_{lkey}",
-                             type="primary" if hot else "secondary", use_container_width=True):
+                             use_container_width=True):
                     st.session_state[f"nav_in_{lkey}"] = p.get("nav") or "Command Center"
                     on_pick(preset)
 

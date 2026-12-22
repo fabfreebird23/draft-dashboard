@@ -1199,7 +1199,9 @@ def _command(ctx, g, merged: bool = False) -> None:
             up, on = pr["trend"] == "up", q in _started_now
             if up == on:
                 continue                       # rising starter / fading bench man: nothing to do
-            acts.append({"kind": "role", "weight": 0.4 + abs(pr.get("d_opp") or 0) / 10, "tone": "info" if up else "warn",
+            # below every change he can actually make: a role note is a thing to
+            # know, and it was taking the red card from the move he should make
+            acts.append({"kind": "role", "weight": min(0.45, 0.2 + abs(pr.get("d_opp") or 0) / 80), "tone": "info" if up else "warn",
                          "icon": "▲" if up else "▼",
                          "title": (f'{reg.meta(q).name} is on your bench and his role just grew' if up
                                    else f'{reg.meta(q).name} is in your lineup and losing work'),
@@ -1225,7 +1227,7 @@ def _command(ctx, g, merged: bool = False) -> None:
         st.markdown(_day_line(g, cur, reg), unsafe_allow_html=True)
         st.markdown('<div class="ws-h">What to do</div>', unsafe_allow_html=True)
         # the one that needs you is a red card; the rest stay quiet
-        _hot = next((i for i, a in enumerate(acts[:6]) if a.get("kind") != "ok" and not a.get("dim")), None)
+        _hot = next((i for i, a in enumerate(acts[:6]) if a.get("kind") not in ("ok", "role") and not a.get("dim")), None)
         for _i, a in enumerate(acts[:6]):
             tone = a["tone"] + (" dim" if a.get("dim") else "") + (" hot" if _i == _hot else "")
             st.markdown(C.action_html(tone, a["icon"], a["title"], a["detail"], a.get("num"),
@@ -3432,7 +3434,8 @@ def _waivers(ctx, g) -> None:
         line = "free agents would start for you — no claim this week"
         if close:
             line += f'. The closest is <b>{_esc_(close["name"])}</b>, {close["gain"]:+.1f}: a tiebreak'
-        st.markdown(C.hero_html(kick, str(n_up), line, photo=_ph(close["pid"]) if close else None),
+        # nothing to claim is not something to do: the cover stays black
+        st.markdown(C.hero_html(kick, str(n_up), line, photo=_ph(close["pid"]) if close else None, tone="ink"),
                     unsafe_allow_html=True)
 
     # the claim builder shows only when there's something to build
@@ -6258,7 +6261,7 @@ def _analyzer(ctx, g, oid, opp) -> None:
                     "you would be shipping next year's discount with them",
                     "cost", "b"))
     st.markdown(C.card_html(
-        wash="var(--wr)", wash2="var(--te)",
+        wash="var(--panel2)", wash2="var(--panel2)",
         left={"crest": "OUT", "name": _sd, "sub": "you send"},
         right={"crest": "IN", "name": _gt, "sub": "you get"},
         mid={"swap": "⇄", "sit": f'<b>{r["verdict"].upper()}</b>'},
