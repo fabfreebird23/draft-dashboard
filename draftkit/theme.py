@@ -71,7 +71,7 @@ CSS = """
   --accent:#a52733; --accent-fill:#a52733; --accent-soft:#f6e8e8; --accent-line:#dfb6ba;
   /* QB moves off red — it is the one position colour that collides with the brand,
      and a QB chip that reads as an alert is worse than an unfamiliar hue. */
-  --qb:#7a2b6b; --rb:#2d836f; --wr:#2f6fb5; --te:#a8570d; --k:#7a7277; --dst:#3273c8;
+  --bar-lab:#cfc6c9; --bar-me:#dfb6ba; --pos-ink:#fff; --qb:#7a2b6b; --rb:#2d836f; --wr:#2f6fb5; --te:#a8570d; --k:#7a7277; --dst:#3273c8;
   --green-bg:#e7f3ed; --amber-bg:#fbf1e2; --red-bg:#f8e9e9;
   --shadow:0 1px 2px rgba(31,29,30,.06), 0 1px 3px rgba(31,29,30,.06);
   --shadow-lg:0 4px 14px rgba(31,29,30,.10);
@@ -145,6 +145,8 @@ h2{ color:var(--ink); font-size:1.35rem; } h3{ font-size:1.05rem; }
 .stButton>button{ font-weight:600; font-size:12.5px; border-radius:7px; padding:5px 14px;
   transition:.12s; }
 .stButton>button[kind="secondary"]{ background:#fff; color:var(--ink); border:1.5px solid var(--line); }
+/* a button with a help tip sits inside the tip's wrapper, so the > above misses it */
+button[kind="secondary"]{ background:var(--panel); color:var(--ink); border-color:var(--line); }
 .stButton>button[kind="secondary"]:hover{ border-color:var(--blue); color:var(--blue); }
 .stButton>button[kind="primary"],.stButton>button[kind="primaryFormSubmit"]{
   background:var(--blue); color:#fff; border:none; }
@@ -1773,7 +1775,8 @@ table.dr-avail td.a{ text-align:right; color:var(--ink); white-space:nowrap; fon
   [class*="st-key-rk_hd"] [data-testid="stColumn"]{ width:auto !important; min-width:0 !important; flex:none !important; }
 }
 [class*="st-key-rk_hd"] [data-testid="stTooltipHoverTarget"],[class*="st-key-rk_hd"] .stButton,[class*="st-key-rk_hd"] .stButton > div{ width:100%; }
-[class*="st-key-rk_hd"] button [data-testid="stMarkdownContainer"]{ margin:0; color:inherit; }
+[class*="st-key-rk_hd"] [data-testid="stMarkdownContainer"]{ margin:0; }
+[class*="st-key-rk_hd"] button [data-testid="stMarkdownContainer"]{ color:inherit; }
 [class*="st-key-rk_hd"] .stButton button[kind]{ width:100%; min-height:32px; padding:0 !important; border:0 !important; border-radius:4px;
   background:none !important; color:var(--muted) !important; justify-content:flex-end; box-shadow:none !important; }
 [class*="st-key-rk_hd"] .stButton button *{ justify-content:flex-end; text-align:right; }
@@ -2758,7 +2761,7 @@ table.dr-avail td.a{ text-align:right; color:var(--ink); white-space:nowrap; fon
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .xp-t span{ font-size:11px; color:var(--mut2); }
 .xp-b{ position:relative; height:16px; background:var(--panel2); border-radius:4px; }
-.xp-b i{ position:absolute; left:0; top:0; bottom:0; background:#4d4548; border-radius:4px; } .xp.me .xp-b i{ background:var(--brick); }
+.xp-b i{ position:absolute; left:0; top:0; bottom:0; background:var(--bar-lab); border-radius:4px; } .xp.me .xp-b i{ background:var(--bar-me); }
 .xp-b em{ position:absolute; right:6px; top:1px; font-style:normal; font-family:'Inter',sans-serif; font-size:11px; color:var(--ink); }
 .xp-l{ font-family:'Inter',sans-serif; font-size:11px; text-align:center;
   padding:3px 0; border-radius:6px; border:1px solid var(--line2); color:var(--muted); }
@@ -2769,6 +2772,7 @@ table.dr-avail td.a{ text-align:right; color:var(--ink); white-space:nowrap; fon
 .xh-r.me .xh-t{ color:var(--crimson); font-weight:600; }
 .xh-c{ text-align:center; font-family:'Anton',sans-serif; font-size:16px; padding:5px 0; border-radius:6px; color:var(--cream);
   background:rgba(165,39,51,calc(var(--h) * .9 + .04)); }
+.xh-c.xh-lo{ color:var(--ink); }
 .xh-r.me .xh-c{ box-shadow:inset 0 0 0 1px var(--mut2); }
 .xf{ display:grid; grid-template-columns:30px minmax(0,130px) minmax(0,1fr) auto; gap:8px; padding:7px 0;
   border-bottom:1px solid var(--line); font-size:12px; color:var(--muted); align-items:center; }
@@ -3397,6 +3401,7 @@ details.ws-why b{ color:var(--ink); font-weight:600; }
   color:var(--ink); border-color:var(--line); }
 [data-testid="stPopover"] button p,[data-testid="stPopover"] button span,[data-testid="stPopoverButton"] span{ color:inherit; }
 [data-testid="stPopoverBody"],[role="dialog"]{ background:var(--panel); color:var(--ink); }
+[data-testid="stPopoverBody"] > div{ background:transparent; color:inherit; }
 [data-testid="stSelectbox"] [data-baseweb="select"] > div,[data-testid="stMultiSelect"] [data-baseweb="select"] > div,
 [data-baseweb="base-input"],[data-baseweb="base-input"] input,[data-baseweb="textarea"] textarea{ background:var(--panel);
   color:var(--ink); border-color:var(--line); }
@@ -3546,7 +3551,7 @@ DARK = """
 /* ===== War room — the dark side of the SAME identity, not an inversion.
    The badge set already contains this near-black, so dark is first-class. ===== */
 :root{
-  --bg:#161415; --panel:#232022; --panel2:#2c282a; --line:#332e30; --line2:#2c282a;
+  --bar-lab:#4d4548; --bar-me:var(--brick); --pos-ink:#161415; --bg:#161415; --panel:#232022; --panel2:#2c282a; --line:#332e30; --line2:#2c282a;
   --ink:#f2eef0; --muted:#a2989c; --mut2:#95898e;
   /* TWO crimsons on dark, because one colour cannot do both jobs: --accent must
      read bright ON the dark panel, while a button FILL must be deep enough to

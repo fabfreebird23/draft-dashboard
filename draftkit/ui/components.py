@@ -2852,7 +2852,7 @@ def pos_heat_html(rows, positions=("QB", "RB", "WR", "TE")) -> str:
         for p in positions:
             v = ranks.get(p)
             h = (n + 1 - v) / n if v else 0
-            cells += f'<span class="xh-c" style="--h:{h:.2f}">{v or "—"}</span>'
+            cells += f'<span class="xh-c{"" if h > .7 else " xh-lo"}" style="--h:{h:.2f}">{v or "—"}</span>'
         body += f'<div class="xh-r{" me" if me else ""}"><span class="xh-t">{_esc(team)}</span>{cells}</div>'
     return f'<div class="xh">{head}{body}</div>'
 

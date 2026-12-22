@@ -109,7 +109,7 @@ def _owned_cell(row) -> str:
 
 def _pos_pill(pos: str) -> str:
     return (f'<span style="font-size:11px;font-weight:600;padding:0 5px;border-radius:4px;'
-            f'color:#161415;background:{_POSC.get(pos, "var(--muted)")}">{pos}</span>')
+            f'color:var(--pos-ink);background:{_POSC.get(pos, "var(--muted)")}">{pos}</span>')
 
 
 def _chip(text: str, kind: str = "nil") -> str:
