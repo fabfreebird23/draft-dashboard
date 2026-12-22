@@ -124,3 +124,18 @@ def test_the_taps_end_at_the_lineup_the_page_draws():
 
 def test_two_backs_trading_rb_slots_is_not_a_swap():
     assert LU.tap_swaps({0: "a", 1: "b"}, {0: "b", 1: "a"}, ["RB", "RB"]) == []
+
+
+def test_an_unprojected_kicker_is_not_the_soft_spot():
+    reg = Reg(q="QB", r="RB", k="K")
+    assert W.weakest_slot(["q", "r", "k"], ["QB", "RB", "K"], {"q": 20, "r": 9}, reg)[0] == "RB"
+
+
+def test_a_refreshed_projection_never_gets_the_old_lineup():
+    # the memo is keyed on id(), which Python reuses the moment a dict is freed
+    reg = Reg(a="QB", b="QB")
+    for i in range(300):
+        proj = {"a": 10.0, "b": 20.0} if i % 2 else {"a": 20.0, "b": 10.0}
+        mean, _sd = W.team_distribution(["a", "b"], ["QB"], proj, reg)
+        assert mean == 20.0
+        del proj

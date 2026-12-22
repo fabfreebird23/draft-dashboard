@@ -23,6 +23,8 @@ def test_the_stylesheet_is_balanced():
             depth += (ch == "{") - (ch == "}")
             assert depth >= 0
         assert depth == 0
+        # "\\00a0" in a plain Python string is a NUL and two letters, on the page
+        assert not re.search(r"[\x00-\x08\x0b-\x1f]", css)
 
 
 def test_every_icon_named_in_the_pages_exists():

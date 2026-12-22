@@ -1086,7 +1086,7 @@ def _command(ctx, g, merged: bool = False) -> None:
         _line = f'to beat <b>{_esc_(_opp_nm)}</b> — {_me_pts:.1f}–{_opp_pts:.1f} now, {_me_end:.0f}–{_opp_end:.0f} projected'
     else:
         _num = f"{100 * (_wp or 0):.0f}%"
-        _line = f'to beat <b>{_esc_(_opp_nm)}</b> — projected {_me_end:.0f}–{_opp_end:.0f}'
+        _line = f'to beat <b>{_esc_(_opp_nm)}</b> — projected <span class="nw">{_me_end:.0f}–{_opp_end:.0f}</span>'
     st.markdown(C.hero_html(f"Week {g['week']}" + (" · live" if started and phase != "done" else "")
                             + (f" · vs {_opp_nm}" if opp else ""),
                             _num, _line,
@@ -3360,7 +3360,7 @@ def _fa_list(ctx, g, board, taken, wv, gain_of, budget, left, weeks_left) -> Non
         # nobody on this list is owned, so no row says "free agent"
         out.append(f'<div class="rk-row" role="row"><div class="pl" role="cell">{_T.img_tag(r["pid"], "")}'
                    f'<b>{_esc_(r["name"])}<small>{_esc_(r["team"])} · {r["pos"]}{inj}</small></b></div>' + "".join(cells)
-                   + f'<div class="own" role="cell"><b class="{"bid" if bid != "—" else ""}"'
+                   + f'<div class="own" role="cell" data-k="Bid here"><b class="{"bid" if bid != "—" else ""}"'
                    + (f' title="{_esc_(_bnote)}"' if _bnote else "") + f'>{_esc_(bid)}</b></div></div>')
     out.append("</div>")
     if show:
@@ -5421,7 +5421,7 @@ def _trades(ctx, g) -> None:
     ml = W.lineup_check(g["mine"], g["slots"], g["proj"], reg, g["byes"], g["week"])
     by_pos = {}
     for _s, pid in ml["spots"]:
-        if pid:
+        if pid and reg.meta(pid).position not in ("K", "DST", "DEF"):
             by_pos.setdefault(reg.meta(pid).position, []).append(
                 float(g["proj"].get(str(pid), 0) or 0))
     weakest = min(((p, min(v)) for p, v in by_pos.items() if v), key=lambda x: x[1], default=None)

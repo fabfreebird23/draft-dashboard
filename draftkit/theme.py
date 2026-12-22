@@ -72,6 +72,7 @@ CSS = """
   /* QB moves off red — it is the one position colour that collides with the brand,
      and a QB chip that reads as an alert is worse than an unfamiliar hue. */
   --qb:#7a2b6b; --rb:#2d836f; --wr:#2f6fb5; --te:#a8570d; --k:#7a7277; --dst:#3273c8;
+  --green-bg:#e7f3ed; --amber-bg:#fbf1e2; --red-bg:#f8e9e9;
   --shadow:0 1px 2px rgba(31,29,30,.06), 0 1px 3px rgba(31,29,30,.06);
   --shadow-lg:0 4px 14px rgba(31,29,30,.10);
 }
@@ -163,7 +164,7 @@ div[data-testid="stRadio"] label{ font-size:12px; }
 
 /* ---- sticky top app bar ---- */
 [class*="dr_topbar"]{ position:sticky; top:0; z-index:999;
-  background:rgba(242,244,248,.9); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  background:var(--panel); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line); margin:-.5rem -.9rem 10px; padding:8px .9rem 8px; }
 /* War-room button — compact pill, highlighted when dark mode is on */
 [class*="tb_war"] .stButton button{ float:none !important; width:100%; min-height:34px;
@@ -450,10 +451,10 @@ table.ws-t td:not(:first-child):not(:nth-child(2)){ font-variant-numeric:tabular
 .ws-up{ color:var(--green); } .ws-dn{ color:var(--red); }
 .ws-al{ display:flex; gap:9px; align-items:flex-start; font-size:12.5px; padding:8px 11px;
   border-radius:8px; margin-bottom:7px; line-height:1.45; }
-.ws-ok{ background:var(--green-bg,#12312a); color:#a8e8cd; border:1px solid #1f5a46; }
-.ws-amb{ background:var(--amber-bg,#33231a); color:#ffd9a8; border:1px solid #6a4127; }
-.ws-red{ background:var(--red-bg,#3a1d22); color:#ffc4d2; border:1px solid #7a2e2e; }
-.ws-al b{ color:#fff; }
+/* the tone is the icon and a tint; the words stay the words' own colour */
+.ws-ok{ background:var(--green-bg); } .ws-amb{ background:var(--amber-bg); } .ws-red{ background:var(--red-bg); }
+.ws-al{ color:var(--ink); border:1px solid var(--line); }
+.ws-ok > span{ color:var(--green); } .ws-amb > span{ color:var(--amber); } .ws-red > span{ color:var(--red); }
 .ws-vs{ display:flex; align-items:center; justify-content:space-between; gap:14px;
   font-size:15px; margin-bottom:8px; }
 .ws-mid{ font-size:11px; font-weight:600; color:var(--mut2,var(--muted)); }
@@ -1772,7 +1773,7 @@ table.dr-avail td.a{ text-align:right; color:var(--ink); white-space:nowrap; fon
   [class*="st-key-rk_hd"] [data-testid="stColumn"]{ width:auto !important; min-width:0 !important; flex:none !important; }
 }
 [class*="st-key-rk_hd"] [data-testid="stTooltipHoverTarget"],[class*="st-key-rk_hd"] .stButton,[class*="st-key-rk_hd"] .stButton > div{ width:100%; }
-[class*="st-key-rk_hd"] [data-testid="stMarkdownContainer"]{ margin:0; }
+[class*="st-key-rk_hd"] button [data-testid="stMarkdownContainer"]{ margin:0; color:inherit; }
 [class*="st-key-rk_hd"] .stButton button[kind]{ width:100%; min-height:32px; padding:0 !important; border:0 !important; border-radius:4px;
   background:none !important; color:var(--muted) !important; justify-content:flex-end; box-shadow:none !important; }
 [class*="st-key-rk_hd"] .stButton button *{ justify-content:flex-end; text-align:right; }
@@ -2529,6 +2530,7 @@ table.dr-avail td.a{ text-align:right; color:var(--ink); white-space:nowrap; fon
   .rk-row .c::before{ content:attr(data-k); display:block; font-size:11px; font-weight:400; line-height:16px; color:var(--mut2);
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .rk-row .c.ln{ white-space:normal; }
+  .rk-row .own[data-k]::before{ content:attr(data-k); margin-right:8px; color:var(--mut2); }
 
   .lv-game{ grid-template-columns:1fr 1fr; gap:6px; }
   .lv-game .cl{ grid-column:1 / -1; text-align:left; }
@@ -3096,7 +3098,7 @@ details.ws-why b{ color:var(--ink); font-weight:600; }
 [data-testid="stExpander"]{ border:0 !important; border-top:1px solid var(--line) !important; border-radius:0 !important;
   background:transparent !important; margin:0 !important; }
 [data-testid="stExpander"] details{ border:0 !important; background:transparent !important; }
-[data-testid="stExpander"] summary{ padding:11px 2px !important; }
+[data-testid="stExpander"] summary{ padding:11px 2px !important; background:transparent !important; }
 [data-testid="stExpander"] summary p{ font-size:13px !important; color:var(--muted) !important; }
 [data-testid="stExpander"] summary p strong{ font-family:'Oswald',sans-serif; font-weight:500; font-size:14.5px;
   color:var(--ink); margin-right:6px; }
@@ -3319,6 +3321,7 @@ details.ws-why b{ color:var(--ink); font-weight:600; }
   .st-key-dr_topbar .tb-pills{ min-height:36px; }
   .st-key-dr_topbar .st-key-tb_more{ max-width:none; margin:0; }
   .st-key-dr_topbar .st-key-tb_more button{ min-height:36px; padding:0 !important; }
+  .st-key-navbar_more [data-testid="stButtonGroup"],.st-key-navbar_draft [data-testid="stButtonGroup"],
   .st-key-tb_league_pick [data-testid="stButtonGroup"]{ -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);
     mask-image:linear-gradient(90deg,#000 88%,transparent); }
   .st-key-tb_leagues [data-testid="stButtonGroup"] button{ min-height:40px; }
@@ -3331,9 +3334,12 @@ details.ws-why b{ color:var(--ink); font-weight:600; }
 }
 /* on a phone the sentence runs over the photo, so the photo drops right back */
 @media (max-width:760px){ .bh .bh-duo,.bh.ink .bh-duo{ opacity:.28; right:-32px; height:100%; } }
+.nw{ white-space:nowrap; }
 /* a keyboard user can always see where he is */
 .stApp button:focus-visible,.stApp a:focus-visible,.stApp summary:focus-visible{ outline:2px solid var(--num) !important;
   outline-offset:2px; }
+/* inside a strip that scrolls, a ring outside the button is cut off */
+.stApp [data-testid="stButtonGroup"] button:focus-visible,.stApp summary:focus-visible{ outline-offset:-2px; }
 
 /* ==== Type, where the general pass isn't enough ============================ */
 .ws-h,.hm-h{ font-family:'Oswald',sans-serif; font-weight:500 !important; font-size:15px !important; line-height:20px;
@@ -3380,6 +3386,27 @@ details.ws-why b{ color:var(--ink); font-weight:600; }
   .bh-l em{ font-size:16px; } .bh.short .bh-l em{ font-size:20px; }
   .kt-slot b{ font-size:22px !important; }
 }
+
+/* Streamlit's own controls, in our tokens. The server's theme is dark (config.toml),
+   so in light mode these stayed black with our ink on them: unreadable. */
+[data-testid="stButtonGroup"] button[kind]{ background:var(--panel); color:var(--ink); border-color:var(--line); }
+[data-testid="stButtonGroup"] button[kind]:hover{ border-color:var(--mut2); color:var(--ink); }
+[data-testid="stButtonGroup"] button[kind$="Active"]{ background:var(--accent-soft); border-color:var(--crimson); color:var(--ink); }
+[data-testid="stPopover"] button,[data-testid="stLinkButton"] a,[data-testid="stPopoverButton"]{ background:var(--panel);
+  color:var(--ink); border-color:var(--line); }
+[data-testid="stPopover"] button p,[data-testid="stPopover"] button span,[data-testid="stPopoverButton"] span{ color:inherit; }
+[data-testid="stPopoverBody"],[role="dialog"]{ background:var(--panel); color:var(--ink); }
+[data-testid="stSelectbox"] [data-baseweb="select"] > div,[data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+[data-baseweb="base-input"],[data-baseweb="base-input"] input,[data-baseweb="textarea"] textarea{ background:var(--panel);
+  color:var(--ink); border-color:var(--line); }
+[data-baseweb="select"] svg{ color:var(--muted); fill:currentColor; }
+[data-testid="stMultiSelect"] [data-baseweb="select"] div{ color:var(--muted); }
+[data-testid="stMultiSelect"] [data-baseweb="tag"]{ background:var(--panel2); } [data-testid="stMultiSelect"] [data-baseweb="tag"] *{ color:var(--ink); }
+[data-testid="stExpander"] summary svg,[data-testid="stExpander"] summary [data-testid="stIconMaterial"],
+[data-testid="stMainMenu"] button{ color:var(--muted); }
+[data-baseweb="popover"] [role="listbox"],[data-baseweb="popover"] ul{ background:var(--panel); }
+[data-baseweb="popover"] [role="option"]{ background:var(--panel); color:var(--ink); }
+[data-baseweb="popover"] [role="option"]:hover,[data-baseweb="popover"] [role="option"][aria-selected="true"]{ background:var(--panel2); }
 
 /* tables: hairlines between rows and nothing else; a figure sits under its heading */
 .stApp table.ws-t,.stApp table.ws-t th,.stApp table.ws-t td{ border:0; }

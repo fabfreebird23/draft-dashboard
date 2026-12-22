@@ -58,6 +58,20 @@ def _playable(pids, registry):
 
 
 _LU_MEMO: Dict[tuple, list] = {}
+# The memo keys on id(), and Python hands a freed dict's id to the next one it
+# makes: after a refresh, a new week's projections could answer with the old
+# week's lineup. Holding the object keeps its id its own for as long as the memo
+# can be asked about it.
+_LU_PIN: Dict[int, Any] = {}
+
+
+def _pin(*objs) -> None:
+    for o in objs:
+        if id(o) not in _LU_PIN:
+            if len(_LU_PIN) >= 48:
+                _LU_MEMO.clear()
+                _LU_PIN.clear()
+            _LU_PIN[id(o)] = o
 
 
 def _best_lineup(pids, slots, proj, registry, byes, week) -> list:
@@ -71,6 +85,7 @@ def _best_lineup(pids, slots, proj, registry, byes, week) -> list:
     across a refresh. Bounded so a long-lived process can't grow it forever."""
     key = (tuple(sorted(str(p) for p in (pids or []))), tuple(slots or ()), id(proj), len(proj or {}),
            id(registry), week, id(byes))
+    _pin(proj, registry, byes)
     hit = _LU_MEMO.get(key)
     if hit is not None:
         return hit
@@ -78,6 +93,7 @@ def _best_lineup(pids, slots, proj, registry, byes, week) -> list:
     used = [getattr(sp, "pid", None) for sp in (getattr(lu, "spots", []) or [])]
     if len(_LU_MEMO) > 20000:
         _LU_MEMO.clear()
+    _pin(proj, registry, byes)      # another thread may have cleared the pins meanwhile
     _LU_MEMO[key] = used
     return used
 
@@ -306,7 +322,8 @@ def weakest_slot(pids, slots, proj, registry, *, byes=None, week=None):
     worst = None
     for sp in getattr(lu, "spots", []) or []:
         pid = getattr(sp, "pid", None)
-        if not pid:
+        # a kicker or a defense most sources don't project isn't a soft spot
+        if not pid or _pos(registry, pid) in ("K", "DST", "DEF"):
             continue
         p = float(proj.get(str(pid)) or 0.0)
         if worst is None or p < worst[1]:
