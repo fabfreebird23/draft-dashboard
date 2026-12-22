@@ -2375,9 +2375,9 @@ def _rankings_ros(ctx, g) -> None:
     pool = {k: sorted(r["r"][k] for r in rows if r["r"].get(k) is not None) for k in (*R.SOURCES, )}
     pool["cons"] = sorted(r["cons"] for r in rows if r["cons"] is not None)
     cols = "330fr 70fr 70fr 78fr 78fr 84fr 78fr 92fr 230fr"
-    out = [f'<div class="rk" style="--cols:{cols}"><div class="rk-hd">'
-           + "".join(f'<span class="{"on" if (lab == sort_lab or (lab == "Sleeper" and sort_lab == "Sleeper proj") or (lab == "Ballers" and sort_lab == "The Ballers") or (lab == "FP" and sort_lab == "FantasyPros")) else ""}{" lbl" if lab == "Owner" else ""}">{lab}</span>'
-                     for lab in ("", "FP", "Flock", "Ballers", "Sleeper", "Consensus", "Spread", "ROS pts", "Owner"))
+    out = [f'<div class="rk" role="table" style="--cols:{cols}"><div class="rk-hd" role="row">'
+           + "".join(f'<span class="{"on" if (lab == sort_lab or (lab == "Sleeper" and sort_lab == "Sleeper proj") or (lab == "Ballers" and sort_lab == "The Ballers") or (lab == "FP" and sort_lab == "FantasyPros")) else ""}{" lbl" if lab == "Owner" else ""}" role="columnheader">{lab}</span>'
+                     for lab in ("Player", "FP", "Flock", "Ballers", "Sleeper", "Consensus", "Spread", "ROS pts", "Owner"))
            + '</div>']
     tiers = _TIERS_ALL if pos in ("FLEX", "ALL") else _TIERS_DEEP if pos in ("RB", "WR") else _TIERS_POS
     band = -1
@@ -2394,32 +2394,32 @@ def _rankings_ros(ctx, g) -> None:
         def cell(k, label, sub=""):
             v = r["r"].get(k)
             if v is None:
-                return f'<div data-k="{label}" class="c dim">—</div>'
-            return (f'<div data-k="{label}" class="c {_third(v, pool.get(k, []))}{" sort" if k == sk else ""}">'
+                return f'<div role="cell" data-k="{label}" class="c dim">—</div>'
+            return (f'<div role="cell" data-k="{label}" class="c {_third(v, pool.get(k, []))}{" sort" if k == sk else ""}">'
                     f'{v:.0f}{sub}</div>')
         fb = r["src"].get("ffb") or {}
         fb_sub = ("<small>" + " · ".join(f"{a[:1]}{int(v)}" for a, v in (fb.get("by") or {}).items()) + "</small>"
                   if fb.get("by") and pos not in ("FLEX",) else "")
-        cons = (f'<div data-k="Consensus" class="c {_third(r["cons"], pool["cons"])}{" sort" if sk == "cons" else ""}">'
-                f'{r["cons"]:.1f}</div>' if r["cons"] is not None else '<div data-k="Consensus" class="c dim">—</div>')
+        cons = (f'<div role="cell" data-k="Consensus" class="c {_third(r["cons"], pool["cons"])}{" sort" if sk == "cons" else ""}">'
+                f'{r["cons"]:.1f}</div>' if r["cons"] is not None else '<div role="cell" data-k="Consensus" class="c dim">—</div>')
         if r["spread"] is not None:
             vals = list(r["r"].values())
             wide = r["spread"] > max(4.0, 0.35 * (r["cons"] or 0))
-            sp = f'<div data-k="Spread" class="c {"r" if wide else "g"}">{min(vals):.0f}–{max(vals):.0f}</div>'
+            sp = f'<div role="cell" data-k="Spread" class="c{" wide" if wide else ""}">{min(vals):.0f}–{max(vals):.0f}</div>'
         else:
-            sp = '<div data-k="Spread" class="c dim">—</div>'
-        pts = (f'<div data-k="ROS pts" class="c">{r["pts"]:.0f}<small>{r["pts"] / max(1, r["games"] or 1):.1f}/g · {r["games"]}g</small></div>'
-               if r.get("pts") else '<div data-k="ROS pts" class="c dim">—</div>')
+            sp = '<div role="cell" data-k="Spread" class="c dim">—</div>'
+        pts = (f'<div role="cell" data-k="ROS pts" class="c">{r["pts"]:.0f}<small>{r["pts"] / max(1, r["games"] or 1):.1f}/g · {r["games"]}g</small></div>'
+               if r.get("pts") else '<div role="cell" data-k="ROS pts" class="c dim">—</div>')
         o = owner_of.get(r["pid"])
         if o == me:
-            own, cls, tag = '<b class="me">You</b>', "me", '<span class="tag me">yours</span>'
+            own, cls = "<b>You</b>", "me"
         elif o:
-            own, cls, tag = f'<b>{_esc_(_owner_name(ctx, o))}</b>', "", ""
+            own, cls = _esc_(_owner_name(ctx, o)), ""
         else:
-            own, cls, tag = '<b class="fa">Free agent</b>', "fa", '<span class="tag fa">free agent</span>'
+            own, cls = "<b>Free agent</b>", "fa"
         out.append(
-            f'<div class="rk-row {cls}"><div class="pl">{_T.img_tag(r["pid"], "")}'
-            f'<b>{idx}. {_esc_(pm.name)}<small>{_esc_(pm.team or "")} · {r["pos"]}</small></b>{tag}</div>'
+            f'<div class="rk-row {cls}" role="row"><div class="pl" role="cell">{_T.img_tag(r["pid"], "")}'
+            f'<b>{idx}. {_esc_(pm.name)}<small>{_esc_(pm.team or "")} · {r["pos"]}</small></b></div>'
             + cell("fp", "FP") + cell("flock", "Flock") + cell("ffb", "Ballers", fb_sub)
             + cell("sleeper", "Sleeper") + cons + sp + pts + f'<div class="own">{own}</div></div>')
     out.append("</div>")
@@ -2457,7 +2457,7 @@ def _rankings(ctx, g) -> None:
     from .. import panels as P
     with st.container(key="rk_ctl"):
         c = st.columns([1.6, 2.9, 0.9, 0.9])
-        who = c[0].segmented_control("Who", _RK_WHO, key=f"rk_who_{lk}", selection_mode="single",
+        who = c[0].segmented_control("Who", _RK_WHO, key=f"rk_who_{lk}", selection_mode="single", default=_RK_WHO[0],
                                      label_visibility="collapsed") or _RK_WHO[0]
         # FLEX by default: the cross-position list is the one a lineup or a
         # claim is decided from. ALL is every position by projection.
@@ -2665,15 +2665,15 @@ def _rankings(ctx, g) -> None:
     # The header row is real buttons in columns of the SAME weights as the
     # board's grid, so they sit over their columns. Opp, Spread and Owner are
     # labels; the rest switch the source.
-    head = (("", None), ("Opp", None), ("FP", "FantasyPros"), ("Flock", "Flock"),
+    head = (("Player", None), ("Opp", None), ("FP", "FantasyPros"), ("Flock", "Flock"),
             ("Ballers", "The Ballers"), ("Consensus", "Consensus"), ("Vegas", "Vegas"),
             ("Lines", None), ("Spread", None), ("Proj", "Proj"), ("Owner", None))
     if waivers_view:
-        head = (("", None), ("Opp", None), ("FP", None), ("Flock", None), ("Ballers", None),
+        head = (("Player", None), ("Opp", None), ("FP", None), ("Flock", None), ("Ballers", None),
                 ("Waiver #", None), ("Vegas", None), ("Andy · Jason · Mike", None),
                 ("Their bid", None), ("Proj", None), ("Adds · Owner", None))
     if movers_view:
-        head = (("", None), ("Opp", None), ("FP Δ", None), ("Flock Δ", None), ("Ballers Δ", None),
+        head = (("Player", None), ("Opp", None), ("FP Δ", None), ("Flock Δ", None), ("Ballers Δ", None),
                 ("Move", None), ("Vegas Δ", None), ("Lines", None), ("Was → now", None),
                 ("Proj", None), ("Why · Owner", None))
     _lit_label = {"fp": "FantasyPros", "flock": "Flock", "ffb": "The Ballers",
@@ -2683,12 +2683,12 @@ def _rankings(ctx, g) -> None:
         for col, (label, source) in zip(hc, head):
             with col:
                 if source is None:
-                    st.markdown(f'<div class="rk-hl{" lbl" if label in ("Owner", "Why · Owner", "Adds · Owner") else ""}'
+                    st.markdown(f'<div class="rk-hl{" lbl" if label in ("Player", "Owner", "Why · Owner", "Adds · Owner") else ""}'
                                 f'{" on" if label in ("Move", "Waiver #") else ""}">{label}</div>',
                                 unsafe_allow_html=True)
                     continue
                 on = source == _lit_label
-                if st.button(("● " if on else "○ ") + label + (" ▾" if on else ""),
+                if st.button(label, help=f"Sort by {source}",
                              key=f"rk_h_{lk}_{source}", use_container_width=True,
                              type="primary" if on else "secondary",
                              disabled=(all_view and source != "Proj")):
@@ -2699,7 +2699,7 @@ def _rankings(ctx, g) -> None:
                                     f' · <b>movers {_since_txt}</b> · {total}' if movers_view else
                                     f' · sorted by <b>{_lit_label if not all_view else "projection"}</b> · {pos} · {who} · {min(limit, total)} of {total}') + '</div>'),
                 unsafe_allow_html=True)
-    out = ['<div class="rk">']
+    out = ['<div class="rk" role="table">']
     tiers = (_TIERS_ALL if (cross or all_view)
              else _TIERS_DEEP if pos in ("RB", "WR") else _TIERS_POS)
     band_i = -1
@@ -2783,7 +2783,7 @@ def _rankings(ctx, g) -> None:
                 if r["cons"] is not None else '<div class="c dim">—</div>'
             if r["n"] >= 2:
                 wide = (r["worst"] - r["best"]) > max(4.0, 0.35 * (r["cons"] or 0))
-                sp = f'<div class="c {"r" if wide else "g"}">{r["best"]:.0f}–{r["worst"]:.0f}</div>'
+                sp = f'<div class="c{" wide" if wide else ""}">{r["best"]:.0f}–{r["worst"]:.0f}</div>'
             else:
                 sp = '<div class="c dim">—</div>'
         proj_c = (f'<div class="c {_third(-r["proj"], pools.get((pool_key, "proj"), []))}'
@@ -2803,7 +2803,7 @@ def _rankings(ctx, g) -> None:
         # On a phone the board becomes a card per player and the column headers
         # are gone, so every cell carries its own label to show there instead.
         def _k(html: str, label: str) -> str:
-            return html.replace("<div ", f'<div data-k="{label}" ', 1)
+            return html.replace("<div ", f'<div role="cell" data-k="{label}" ', 1)
         fp_c, fl_c = _k(fp_c, "FP"), _k(fl_c, "Flock")
         fb_c, vg_c = _k(fb_c, "Ballers"), _k(vg_c, "Vegas")
         cons_c = _k(cons_c, "Move" if movers_view else "Waiver #" if waivers_view else "Consensus")
@@ -2812,18 +2812,15 @@ def _rankings(ctx, g) -> None:
         vg_line = _k(vg_line, "A · J · M" if waivers_view else "Lines")
         # owner
         if r["owner"] == me:
-            tag = ('<span class="tag st">you · start</span>' if r["pid"] in started
-                   else '<span class="tag me">you · bench</span>')
-            own = f'<b class="me">You</b> · {"starting" if r["pid"] in started else "bench"}'
+            own = f'<b>You</b> · {"starting" if r["pid"] in started else "bench"}'
             cls = "me"
         elif r["owner"]:
-            tag, cls = "", ""
-            own = f'<b>{_esc_(_owner_name(ctx, r["owner"]))}</b>'
+            cls = ""
+            own = _esc_(_owner_name(ctx, r["owner"]))
         else:
-            tag, cls = '<span class="tag fa">free agent</span>', "fa"
+            cls = "fa"
             gn = fa_gain.get(r["pid"])
-            own = '<b class="fa">Free agent</b>' + (f' · +{gn:.1f} to your week' if (gn or 0) > 0.05
-                                                    else ' · no upgrade')
+            own = "<b>Free agent</b>" + (f' · +{gn:.1f} to your week' if (gn or 0) > 0.05 else " · no upgrade")
         inj = (f'<small style="color:var(--amber)"> {r["inj"]["status"][:1].upper()}</small>'
                if r["inj"].get("status") else "")
         dc = m.get("cons")
@@ -2833,10 +2830,10 @@ def _rankings(ctx, g) -> None:
             own = f'{_esc_(_why(r, mv, rows))} · ' + own
         is_focus = focus and str(focus) == r["pid"]
         out.append(
-            f'<div class="rk-row {cls}{" focus" if is_focus else ""}" id="rk-{r["pid"]}"><div class="pl">{_T.img_tag(r["pid"], "")}'
-            f'<b>{idx}. {_esc_(r["name"])}<small>{_esc_(r["team"])}{" · " + r["pos"] if (cross or movers_view or waivers_view) else ""}{inj}</small></b>{badge}{tag}</div>'
-            f'<div class="opp{" early" if early else ""}">{_esc_(opp)}<small>{_esc_(k_lab)}</small></div>'
-            f'{fp_c}{fl_c}{fb_c}{cons_c}{vg_c}{vg_line}{sp}{proj_c}<div class="own">{own}</div></div>')
+            f'<div class="rk-row {cls}{" focus" if is_focus else ""}" id="rk-{r["pid"]}" role="row"><div class="pl" role="cell">{_T.img_tag(r["pid"], "")}'
+            f'<b>{idx}. {_esc_(r["name"])}<small>{_esc_(r["team"])}{" · " + r["pos"] if (cross or movers_view or waivers_view) else ""}{inj}</small></b>{badge}</div>'
+            f'<div class="opp{" early" if early else ""}" role="cell">{_esc_(opp)}<small>{_esc_(k_lab)}</small></div>'
+            f'{fp_c}{fl_c}{fb_c}{cons_c}{vg_c}{vg_line}{sp}{proj_c}<div class="own" role="cell">{own}</div></div>')
     out.append("</div>")
     st.markdown("".join(out), unsafe_allow_html=True)
     if focus:
@@ -2850,8 +2847,8 @@ def _rankings(ctx, g) -> None:
         st.session_state.pop(fkey, None)
     _n = {"fp": len(fp), "flock": len(fl), "ffb": len(fb), "vegas": len(pn.get("vegas") or {})}
     _vpub = next((r.get("published") for r in (pn.get("vegas") or {}).values() if r.get("published")), None)
-    _note(f"Colour is by third of the position on each column — a yellow 22 at WR is a WR2, not a "
-               f"warning. **Spread** is best–worst across the panels, red when they disagree. "
+    _note(f"The brighter a number, the better it ranks: bold is the top third of the position in that "
+               f"column, grey the middle, faint the rest. **Spread** is best–worst across the panels, amber when they disagree. "
                f"{'ALL sorts by projection and shows positional ranks — pick a position to rank by a panel.' if all_view else ('Cross-position ranks, RB/WR/TE against each other (FantasyPros FLEX list, Flock with the QBs taken out, the Ballers by points).' if cross else 'Positional ranks.')} "
                f"FantasyPros {_n['fp']} · Flock {_n['flock']} · the Ballers {_n['ffb']} · Vegas "
                f"{_n.get('vegas', 0)} players. **Vegas** is Bovada's player props scored under this "
@@ -3274,7 +3271,9 @@ def _fa_list(ctx, g, board, taken, wv, gain_of, budget, left, weeks_left) -> Non
                                 on_change=_keep_open(f"fa_{lk}")) or labels[0]
     lens = pick if pick in lenses else labels[0]
     show = [r for r in rows if lenses[lens](r)]
-    _note(" · ".join(f"{k.lower()} {counts[k]}" for k in lenses))
+    _n_ = lambda k, one, many: f'{counts[k]} {one if counts[k] == 1 else many}'  # noqa: E731
+    _note(" · ".join((_n_("All", "free agent", "free agents"), _n_("Starts for you", "starts for you", "start for you"),
+                      _n_("Trending", "trending", "trending"), _n_("Ballers' list", "on the Ballers' list", "on the Ballers' list"))))
     order = {"Trending": lambda r: (-r["adds"], -r["gain"]),
              "Ballers' list": lambda r: (r["ballers"] or 999, -r["gain"])}
     show.sort(key=order.get(lens, lambda r: (-r["gain"], r["ballers"] or 999, -r["adds"], -r["proj"])))
@@ -3300,9 +3299,9 @@ def _fa_list(ctx, g, board, taken, wv, gain_of, budget, left, weeks_left) -> Non
         order_t = {"S": 0, "A": 1, "B": 2, "C": 3, "D": 4}
         show.sort(key=lambda r: (order_t[tier(r)[0]], -r["gain"], (nxt.get(r["pid"]) or {}).get("rank") or 999, -r["adds"]))
     cols = "320fr 64fr 72fr 78fr 72fr 78fr 74fr" + (" 72fr" if keeper_lg else "") + " 120fr"
-    heads = ["", "Proj", "+You", "Ballers", "FP", "Adds 24h", "Rostered"] + (["2027"] if keeper_lg else []) + ["Bid here"]
-    out = [f'<div class="rk" style="--cols:{cols}"><div class="rk-hd">'
-           + "".join(f'<span class="{"lbl" if h == "Bid here" else "on" if h == "+You" else ""}">{h}</span>' for h in heads)
+    heads = ["Player", "Proj", "+You", "Ballers", "FP", "Adds 24h", "Rostered"] + (["2027"] if keeper_lg else []) + ["Bid here"]
+    out = [f'<div class="rk" role="table" style="--cols:{cols}"><div class="rk-hd" role="row">'
+           + "".join(f'<span class="{"lbl" if h == "Bid here" else "on" if h == "+You" else ""}" role="columnheader">{h}</span>' for h in heads)
            + '</div>']
     _expert = FM.expert_pids(meta, g["week"]) if budget else set()
     if lens == "All":
@@ -3337,7 +3336,7 @@ def _fa_list(ctx, g, board, taken, wv, gain_of, budget, left, weeks_left) -> Non
         nr = (nxt.get(r["pid"]) or {}).get("rank")
 
         def c(v, cls, label):
-            return f'<div data-k="{label}" class="c {cls}">{v}</div>'
+            return f'<div role="cell" data-k="{label}" class="c {cls}">{v}</div>'
         cells = [
             c(f'{r["proj"]:.1f}', "", "Proj"),
             c((f'+{r["gain"]:.1f}' if r["gain"] > 0.05 else "+0.0"), ("g sort" if r["gain"] > 0.05 else "dim sort"), "+You"),
@@ -3355,10 +3354,10 @@ def _fa_list(ctx, g, board, taken, wv, gain_of, budget, left, weeks_left) -> Non
             cells.append(c((f"#{nr}" if nr else "—") + _px,
                            ("dim" if _blocked(r["pid"]) else "g" if nr and nr <= n_t * 6 else "y" if nr and nr <= n_t * 10 else "dim"),
                            "2027"))
-        out.append(f'<div class="rk-row fa"><div class="pl">{_T.img_tag(r["pid"], "")}'
-                   f'<b>{_esc_(r["name"])}<small>{_esc_(r["team"])} · {r["pos"]}{inj}</small></b>'
-                   f'<span class="tag fa">free agent</span></div>' + "".join(cells)
-                   + f'<div class="own"><b class="{"bid" if bid != "—" else ""}"'
+        # nobody on this list is owned, so no row says "free agent"
+        out.append(f'<div class="rk-row" role="row"><div class="pl" role="cell">{_T.img_tag(r["pid"], "")}'
+                   f'<b>{_esc_(r["name"])}<small>{_esc_(r["team"])} · {r["pos"]}{inj}</small></b></div>' + "".join(cells)
+                   + f'<div class="own" role="cell"><b class="{"bid" if bid != "—" else ""}"'
                    + (f' title="{_esc_(_bnote)}"' if _bnote else "") + f'>{_esc_(bid)}</b></div></div>')
     out.append("</div>")
     if show:

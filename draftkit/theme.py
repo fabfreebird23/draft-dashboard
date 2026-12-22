@@ -1781,75 +1781,68 @@ table.dr-avail td.a{ text-align:right; color:var(--ink); white-space:nowrap; fon
 .ws-ext a.on{ color:var(--crimson); border-color:var(--crimson); background:var(--accent-soft); }
 [class*="st-key-lineup_src"]{ margin-bottom:6px; }
 [class*="st-key-lineup_src"] [role="radiogroup"] label{ font-size:11.5px; padding:4px 12px; }
-/* ---- Rankings tab: the board ---- */
-[class*="st-key-rk_ctl"]{ background:var(--panel); border:1px solid var(--line); border-radius:12px;
-  padding:8px 12px 2px; margin-bottom:10px; }
-[class*="st-key-rk_ctl"] [role="radiogroup"] label{ font-size:11px; padding:4px 10px; }
-/* the same WEIGHTS as the header's st.columns, and the same 1rem gap, so the
-   header buttons sit over their columns */
-.rk{ --cols:330fr 92fr 70fr 70fr 78fr 84fr 74fr 100fr 78fr 66fr 230fr; }
-.rk-hd, .rk-row, .rk-tier{ display:grid; grid-template-columns:var(--cols); gap:1rem; align-items:center; }
-[class*="st-key-rk_hd"]{ margin-bottom:6px; }
-[class*="st-key-rk_hd"] .stButton button{ font-family:'Roboto Mono',ui-monospace,monospace;
-  font-size:8.5px; letter-spacing:.04em; text-transform:uppercase; border-radius:999px; padding:5px 0;
-  white-space:nowrap; overflow:hidden;
-  min-height:0; border:1px solid var(--line2); color:var(--muted); background:var(--panel); }
-[class*="st-key-rk_hd"] .stButton button[kind="primary"]{ color:var(--ink); border-color:var(--crimson);
-  background:var(--accent-soft); }
-[class*="st-key-rk_hd"] .stButton button:disabled{ opacity:.35; }
-.rk-hl{ font-family:'Roboto Mono',ui-monospace,monospace; font-size:9px; letter-spacing:.12em;
-  text-transform:uppercase; color:var(--mut2); text-align:center; padding:6px 0; border-radius:999px;
-  background:var(--panel); border:1px solid var(--line); }
-.rk-hl.lbl{ text-align:left; padding-left:12px; border:0; background:none; }
-.rk-row .c.sort{ outline:1px solid rgba(232,84,95,.35); }
-.rk-hd{ padding:0 0 8px; }
-.rk-hd span{ font-family:'Roboto Mono',ui-monospace,monospace; font-size:9px; letter-spacing:.12em;
-  text-transform:uppercase; color:var(--mut2); text-align:center; padding:6px 0; border-radius:999px;
-  background:var(--panel); border:1px solid var(--line); }
-.rk-hd span:first-child{ visibility:hidden; }
-.rk-hd span.on{ color:var(--ink); border-color:var(--mut2); }
-.rk-hd span.lbl{ text-align:left; padding-left:12px; border:0; background:none; }
-.rk-tier{ grid-template-columns:330fr 942fr; margin:8px 0 4px; }
-.rk-tier .band{ border-radius:999px; padding:5px 12px; font-family:'Oswald',sans-serif; font-weight:800;
-  font-size:14px; color:#141314; }
-.rk-tier .band em{ display:inline-grid; place-items:center; width:22px; height:22px; border-radius:6px;
-  background:rgba(0,0,0,.35); color:#fff; font-style:normal; font-size:12px; margin-right:8px; }
-.rk-tier .band small{ font-family:'Roboto Mono',ui-monospace,monospace; font-weight:500; font-size:9px;
-  letter-spacing:.1em; text-transform:uppercase; margin-left:10px; opacity:.75; }
-.rk-tier .tS{ background:var(--brick); color:var(--cream); } .rk-tier .tA{ background:var(--brick-d); color:var(--cream); }
-.rk-tier .tB{ background:#3a1f24; color:var(--muted); } .rk-tier .tC{ background:#2a2224; color:#e6dcdf; }
-.rk-tier .tD{ background:#1f1c1d; color:#a2989c; border:1px solid var(--coal-line); }
-.rk-tier i{ border-top:1px dashed var(--line2); margin-top:14px; }
-.rk-row{ margin:4px 0; }
-.rk-row .pl{ display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--line);
-  border-radius:999px; padding:4px 14px 4px 5px; min-width:0; }
-.rk-row .pl img{ width:32px; height:32px; border-radius:50%; object-fit:cover; background:var(--panel2);
-  border:2px solid var(--line2); flex:none; }
-.rk-row .pl b{ font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.rk-row .pl b small{ font-family:'Roboto Mono',ui-monospace,monospace; font-weight:500; font-size:10px;
-  color:var(--mut2); margin-left:6px; }
-.rk-row .pl .tag{ margin-left:auto; font-family:'Roboto Mono',ui-monospace,monospace; font-size:8.5px;
-  letter-spacing:.1em; text-transform:uppercase; padding:2px 7px; border-radius:5px; white-space:nowrap; }
-.rk-row .pl .tag.me{ color:var(--crimson); border:1px solid var(--crimson); }
-.rk-row .pl .tag.st{ color:var(--ink); border:1px solid var(--mut2); }
-.rk-row .pl .tag.fa{ color:var(--num); border:1px solid #8c8286; }
-.rk-row.me .pl{ background:rgba(232,84,95,.07); border-color:rgba(232,84,95,.35); }
-.rk-row.fa .pl{ border-color:rgba(243,234,216,.22); }
-.rk-row .c{ font-family:'Roboto Mono',ui-monospace,monospace; text-align:center; font-size:13px;
-  font-weight:500; padding:7px 0; border-radius:9px; background:var(--panel); }
-.rk-row .c.g{ color:var(--num); font-weight:700; background:var(--panel); box-shadow:inset 3px 0 0 var(--brick); }
-.rk-row .c.y{ color:var(--muted); background:var(--panel); }
-.rk-row .c.r{ color:var(--mut2); background:var(--panel); }
-.rk-row .c.dim{ color:var(--mut2); }
-.rk-row .c small{ display:block; font-size:8.5px; letter-spacing:.06em; color:var(--mut2); margin-top:1px; }
-.rk-row .opp{ font-family:'Roboto Mono',ui-monospace,monospace; text-align:center; font-size:12px; }
-.rk-row .opp small{ display:block; font-size:9.5px; color:var(--mut2); }
-.rk-row .opp.early small{ color:var(--amber); }
-.rk-row .own{ font-family:'Roboto Mono',ui-monospace,monospace; font-size:9.5px; letter-spacing:.05em;
-  text-transform:uppercase; color:var(--mut2); padding-left:6px; white-space:nowrap; overflow:hidden;
-  text-overflow:ellipsis; }
-.rk-row .own b{ color:var(--ink); font-weight:600; } .rk-row .own .me{ color:var(--crimson); }
-.rk-row .own .fa{ color:var(--num); }
+/* ---- the player table (Rankings, rest of season, Waivers) ----
+   A table: one line a player, a hairline between them, every number right-aligned
+   under its heading. It used to be a pill per value, ten to a row, forty rows deep.
+   Which third of the column a number falls in is told by its brightness: the top
+   third is bold and brightest, the middle is grey, the bottom fades. */
+[class*="st-key-rk_ctl"]{ padding:0; margin-bottom:8px; }
+.rk{ --cols:330fr 92fr 70fr 70fr 78fr 84fr 74fr 100fr 78fr 66fr 230fr; margin-bottom:16px; }
+/* the weekly board's headings are Streamlit columns of the SAME weights as --cols,
+   with this same gap and padding, so the buttons sit over their columns */
+.rk-hd,.rk-row{ display:grid; grid-template-columns:var(--cols); column-gap:16px; align-items:center; padding:0 8px; }
+.rk-hd > *,.rk-row > *{ min-width:0; }
+.rk-hd,[class*="st-key-rk_hd"]{ border-bottom:1px solid var(--line); }
+.rk-hd{ min-height:36px; position:sticky; top:0; z-index:5; background:var(--bg); }
+.rk-hd span,.rk-hl{ font-size:12px; font-weight:500; color:var(--muted); text-align:right; white-space:nowrap; }
+.rk-hd span:first-child,.rk-hd .lbl,.rk-hl.lbl{ text-align:left; }
+.rk-hd span.on,.rk-hl.on{ color:var(--ink); }
+[class*="st-key-rk_hd"]{ padding:0 8px; }
+@media (min-width:761px){
+  [class*="st-key-rk_hd"] [data-testid="stHorizontalBlock"]{ display:grid !important; column-gap:16px !important; align-items:center;
+    grid-template-columns:330fr 92fr 70fr 70fr 78fr 84fr 74fr 100fr 78fr 66fr 230fr; }
+  [class*="st-key-rk_hd"] [data-testid="stColumn"]{ width:auto !important; min-width:0 !important; flex:none !important; }
+}
+[class*="st-key-rk_hd"] [data-testid="stTooltipHoverTarget"],[class*="st-key-rk_hd"] .stButton,[class*="st-key-rk_hd"] .stButton > div{ width:100%; }
+[class*="st-key-rk_hd"] [data-testid="stMarkdownContainer"]{ margin:0; }
+[class*="st-key-rk_hd"] .stButton button[kind]{ width:100%; min-height:32px; padding:0 !important; border:0 !important; border-radius:4px;
+  background:none !important; color:var(--muted) !important; justify-content:flex-end; box-shadow:none !important; }
+[class*="st-key-rk_hd"] .stButton button *{ justify-content:flex-end; text-align:right; }
+[class*="st-key-rk_hd"] .stButton button p{ font-size:12px; font-weight:500; white-space:nowrap; color:inherit !important; }
+[class*="st-key-rk_hd"] .stButton button[kind]:hover{ color:var(--ink) !important; }
+[class*="st-key-rk_hd"] .stButton button[kind="primary"]{ color:var(--ink) !important; border-radius:0; box-shadow:inset 0 -2px 0 var(--num) !important; }
+[class*="st-key-rk_hd"] .stButton button:disabled{ opacity:.5; }
+.rk-row{ min-height:44px; border-bottom:1px solid var(--line2); }
+.rk-row:hover{ background:var(--panel); }
+.rk-row .pl{ display:flex; align-items:center; gap:12px; }
+.rk-row .pl img{ width:32px; height:32px; border-radius:50%; object-fit:cover; flex:none; }
+.rk-row .pl b{ font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rk-row .pl b small{ font-size:12px; font-weight:400; color:var(--muted); margin-left:8px; }
+.rk-row .c{ font-size:13px; line-height:16px; text-align:right; color:var(--ink); white-space:nowrap; }
+.rk-row .c.g{ color:var(--num); font-weight:600; }
+.rk-row .c.y{ color:var(--muted); }
+.rk-row .c.r,.rk-row .c.dim{ color:var(--mut2); }
+.rk-row .c.wide{ color:var(--amber); }
+.rk-row .c small,.rk-row .c sub{ display:block; font-size:11px; font-weight:400; line-height:14px; color:var(--mut2); vertical-align:baseline; }
+.rk-row .c sub.up{ color:var(--green); } .rk-row .c sub.dn{ color:var(--red); }
+.rk-row .c.ln{ font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; }
+.rk-row .opp{ font-size:12px; line-height:16px; text-align:right; color:var(--ink); white-space:nowrap; }
+.rk-row .opp small{ display:block; font-size:11px; color:var(--mut2); } .rk-row .opp.early small{ color:var(--amber); }
+.rk-row .own{ font-size:12px; line-height:16px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; }
+.rk-row .own b{ color:var(--ink); font-weight:500; }
+.rk-row .own b.bid{ font-size:13px; font-weight:600; color:var(--num); }
+.rk-row .dl{ margin-left:auto; font-size:12px; font-weight:500; white-space:nowrap; }
+.rk-row .dl.up{ color:var(--green); } .rk-row .dl.dn{ color:var(--red); }
+/* a tier is a heading in the table, not a banner across it */
+.rk-tier{ padding:20px 8px 8px; border-bottom:1px solid var(--line); }
+.rk-tier i{ display:none; }
+.rk-tier .band{ display:flex; align-items:center; gap:8px; font-family:'Oswald',sans-serif; font-weight:500; font-size:15px;
+  line-height:20px; color:var(--ink); }
+.rk-tier .band em{ display:inline-grid; place-items:center; width:20px; height:20px; border-radius:4px; font-style:normal;
+  font-size:12px; color:var(--ink); box-shadow:inset 0 0 0 1px var(--mut2); }
+.rk-tier .tS em{ background:var(--num); color:var(--bg); box-shadow:none; }
+.rk-tier .band small{ font-family:'Inter',sans-serif; font-weight:400; font-size:12px; color:var(--muted); }
+.rk-tier .tC,.rk-tier .tD{ color:var(--muted); }
 /* ---- header: league switcher + week line ---- */
 [class*="st-key-tb_leagues"] [data-testid="stButtonGroup"]{ gap:2px; }
 [class*="st-key-tb_leagues"] [data-testid="stButtonGroup"] button{ padding:4px 10px; font-size:12px;
@@ -1968,30 +1961,13 @@ table.dr-avail td.a{ text-align:right; color:var(--ink); white-space:nowrap; fon
   .st-key-navbar [class*="st-key-nav_in_"] [data-testid="stButtonGroup"] button p{ font-size:14px !important; }
   .st-key-navbar [class*="st-key-nav_in_"] [data-testid="stButtonGroup"] button[kind="segmented_controlActive"]::after{ left:11px; right:11px; }
 }
-/* ---- movers: ticker, badges, deltas ---- */
-[class*="st-key-rk_tick"]{ margin:-2px 0 8px; }
-[class*="st-key-rk_tick"] .stButton button{ font-family:'Roboto Mono',ui-monospace,monospace;
-  font-size:10px; letter-spacing:.02em; border-radius:6px; padding:3px 6px; min-height:0;
-  border:1px solid var(--line2); color:var(--ink); background:var(--panel); white-space:nowrap; }
-[class*="st-key-rk_tick"] .stButton button[kind="primary"]{ background:rgba(232,84,95,.10);
-  border-color:rgba(232,84,95,.45); color:var(--ink); }
-.rk-tk{ display:flex; align-items:center; height:30px; }
-.rk-tk .k{ font-family:'Roboto Mono',ui-monospace,monospace; font-size:9px; letter-spacing:.14em;
-  text-transform:uppercase; color:var(--mut2); white-space:nowrap; }
-.rk-tk .k b{ color:var(--ink); font-weight:600; }
-.rk-row .pl .dl{ margin-left:auto; font-family:'Roboto Mono',ui-monospace,monospace; font-size:10px;
-  font-weight:600; padding:2px 7px; border-radius:5px; }
-.rk-row .pl .dl + .tag{ margin-left:6px; }
-.rk-row .pl .dl.up{ color:var(--green); background:rgba(95,220,143,.12); }
-.rk-row .pl .dl.dn{ color:var(--red); background:rgba(255,107,107,.12); }
-.rk-row .c{ line-height:1.1; padding:5px 0 4px; }
-.rk-row .c sub{ display:block; font-size:8.5px; color:var(--mut2); vertical-align:baseline; margin-top:1px; }
-.rk-row .c sub.up{ color:var(--red); } .rk-row .c sub.dn{ color:var(--mut2); }
-.rk-row .c.mvc{ font-family:'Oswald',sans-serif; font-weight:800; font-size:15px; }
-.rk-row .c.ln{ font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden;
-  text-overflow:ellipsis; padding:9px 4px; }
-.rk-row.focus .pl{ box-shadow:0 0 0 2px var(--crimson); }
-.rk-hl.on{ color:var(--ink); border-color:var(--crimson); background:var(--accent-soft); }
+/* ---- movers: the ticker over the table ---- */
+[class*="st-key-rk_tick"]{ margin:0 0 8px; }
+[class*="st-key-rk_tick"] .stButton button{ border-radius:8px; padding:4px 8px; min-height:32px; white-space:nowrap; }
+[class*="st-key-rk_tick"] .stButton button p{ font-size:12px; }
+.rk-tk{ display:flex; align-items:center; height:32px; }
+.rk-tk .k{ font-size:12px; color:var(--muted); white-space:nowrap; } .rk-tk .k b{ color:var(--ink); }
+.rk-row.focus{ box-shadow:0 0 0 2px var(--num); border-radius:8px; }
 /* ---- Live feed ---- */
 [class*="st-key-lv_ctl"]{ background:var(--panel); border:1px solid var(--line); border-radius:12px;
   padding:6px 12px 2px; margin-bottom:10px; }
@@ -2576,7 +2552,6 @@ table.dr-avail td.a{ text-align:right; color:var(--ink); white-space:nowrap; fon
   [class*="st-key-rk_hd"] [data-testid="stHorizontalBlock"]::-webkit-scrollbar{ display:none; }
   [class*="st-key-rk_hd"] [data-testid="stHorizontalBlock"] > div{ flex:0 0 auto !important;
     width:auto !important; min-width:0 !important; }
-  [class*="st-key-rk_hd"] .stButton button{ padding:5px 10px; font-size:9px; }
   [class*="st-key-rk_hd"] .rk-hl{ display:none; }   /* labels ride on the cells now */
 
 
@@ -2586,33 +2561,19 @@ table.dr-avail td.a{ text-align:right; color:var(--ink); white-space:nowrap; fon
   [class*="st-key-rk_tick"] [data-testid="stHorizontalBlock"] > div{ flex:0 0 auto !important;
     width:auto !important; min-width:0 !important; }
 
-  .rk-tier{ grid-template-columns:1fr; }
-  .rk-tier i{ display:none; }
-  .rk-row{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px;
-    background:var(--panel); border:1px solid var(--line); border-radius:13px;
-    padding:8px 9px 9px; margin:0 0 6px; }
-  .rk-row.me{ background:rgba(232,84,95,.06); border-color:rgba(232,84,95,.30); }
-  .rk-row.fa{ border-color:rgba(95,220,143,.28); }
-  /* name and owner run the full width; the numbers sit under them in a grid */
-  .rk-row .pl{ grid-column:1 / -1; background:none; border:0; border-radius:0;
-    padding:0; }
-  .rk-row .own{ grid-column:1 / -1; padding:2px 0 0; white-space:normal;
-    line-height:1.4; }
-  .rk-row .opp{ grid-column:1 / -1; text-align:left; font-size:10.5px;
-    color:var(--mut2); margin:-2px 0 3px; }
-  .rk-row .opp small{ display:inline; margin-left:6px; }
-  .rk-row .c{ padding:5px 2px 4px; border-radius:8px; font-size:11.5px; min-width:0; }
-  .rk-row .c::before{ content:attr(data-k); display:block; font-size:7px;
-    letter-spacing:.08em; text-transform:uppercase; color:var(--mut2);
-    margin-bottom:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  /* eight cells in two rows of four — Lines wraps inside its own cell rather
-     than spanning two and stranding Proj on a third row */
-  .rk-row .c.ln{ font-size:9.5px; white-space:normal; line-height:1.25;
-    padding:5px 3px 4px; }
-  .rk-row .c small{ font-size:8px; }
-  .rk-row .c.dim{ opacity:.5; }
-  .rk-row .pl b{ font-size:13px; } .rk-row .pl img{ width:26px; height:26px; }
-  .rk-row .own{ font-size:9px; }
+  /* the headings are gone on a phone, so each number carries its own */
+  .rk-hd{ display:none; }
+  .rk-row{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 12px; padding:12px 4px; align-items:start; }
+  [class*="st-key-rk_hd"] [data-testid="stHorizontalBlock"]{ gap:4px !important; }
+  [class*="st-key-rk_hd"] .stButton button[kind]{ min-height:40px; padding:0 8px !important; }
+  .rk-row .pl{ grid-column:1 / -1; }
+  .rk-row .own{ grid-column:1 / -1; white-space:normal; }
+  .rk-row .opp{ grid-column:1 / -1; text-align:left; margin-top:-4px; color:var(--muted); }
+  .rk-row .opp small{ display:inline; margin-left:8px; }
+  .rk-row .c{ text-align:left; }
+  .rk-row .c::before{ content:attr(data-k); display:block; font-size:11px; font-weight:400; line-height:16px; color:var(--mut2);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rk-row .c.ln{ white-space:normal; }
 
   .lv-game{ grid-template-columns:1fr 1fr; gap:6px; }
   .lv-game .cl{ grid-column:1 / -1; text-align:left; }
@@ -2961,8 +2922,8 @@ table.dr-avail td.a{ text-align:right; color:var(--ink); white-space:nowrap; fon
    Full colour on a cream disc — the hero numerals' cream — and YOUR players
    on a red disc with a crimson ring, so they read at a glance down a long
    board. Everywhere else keeps its own photo look. */
-.rk-row .pl img{ filter:none !important; background:var(--cream) !important; border:2px solid var(--num) !important; }
-.rk-row.me .pl img{ background:var(--brick) !important; border-color:var(--brick) !important; box-shadow:0 0 0 2px var(--crimson); }
+.rk-row .pl img{ filter:none !important; background:var(--cream) !important; border:2px solid var(--cream) !important; }
+.rk-row.me .pl img{ background:var(--brick) !important; border-color:var(--brick) !important; }
 
 /* ==== Lineup: one list, the change inline =============================== */
 .xl-h{ display:flex; align-items:center; gap:10px; margin:2px 0 8px; }
@@ -3131,10 +3092,6 @@ details.nbh[open]{ z-index:30; }
 
 /* black-and-white photo rows to match: the keeper tray and the boards */
 .kt-slot img, .kl-card img{ filter:grayscale(1); }
-/* tier labels run on one line, past the first column if they need to */
-.rk-tier .band{ white-space:nowrap; width:max-content; max-width:none; }
-/* the Waivers board's last column is the bid, where Rankings shows the owner */
-.rk-row .own b.bid{ color:var(--num); font-family:'Roboto Mono',monospace; font-size:13px; letter-spacing:0; text-transform:none; }
 /* the keeper tray as a photo row: B&W portraits, pink Anton rounds, Playfair names */
 .kt-tray{ background:transparent !important; border:0 !important; padding:0 !important; }
 .kt-slots{ gap:10px !important; }
@@ -3412,6 +3369,12 @@ details.ws-why b{ color:var(--ink); font-weight:600; }
   .st-key-navbar [class*="st-key-nav_in_"] [data-testid="stButtonGroup"] button p{ font-size:14px !important; letter-spacing:.02em; }
   .st-key-navbar [class*="st-key-nav_in_"] [data-testid="stButtonGroup"] button[kind="segmented_controlActive"]::after{ left:7px; right:7px; }
 }
+/* on a phone the sentence runs over the photo, so the photo drops right back */
+@media (max-width:760px){ .bh .bh-duo,.bh.ink .bh-duo{ opacity:.28; right:-32px; height:100%; } }
+/* a keyboard user can always see where he is */
+.stApp button:focus-visible,.stApp a:focus-visible,.stApp summary:focus-visible{ outline:2px solid var(--num) !important;
+  outline-offset:2px; }
+
 /* ==== One red block =======================================================
    The brick block is the signature, so a screen gets ONE: the thing that needs
    him first. These are the places that used to add a second, a third and a
@@ -3450,7 +3413,6 @@ details.ws-why b{ color:var(--ink); font-weight:600; }
 .kl-st.now{ border-color:var(--num); background:var(--panel); }
 .cb-bar .queued,.cb-l i.q{ background:var(--num); }
 .cb-go{ background:var(--cream); color:#141314 !important; }
-.rk-row.me .pl img{ box-shadow:none; } .rk-row.focus .pl{ box-shadow:0 0 0 2px var(--num); }
 /* the cover on black: labels in grey, not pink on maroon */
 .bh.ink .bh-grid{ background:none; }
 .bh.ink::after{ width:4px; }
