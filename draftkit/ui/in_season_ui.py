@@ -1012,7 +1012,7 @@ def _command(ctx, g, merged: bool = False) -> None:
     # Don't advise re-seating a man the list above tells him to bench — once
     # that move is made the seat advice is moot, and two rows about the same
     # player pulling different ways is how a list stops being read.
-    _benching = {str(m["out"]) for m in lc["moves"]}
+    _benching = {str(x) for m in lc["moves"] for x in WV.move_pids(m) if x != m["in"]}
     adv = [a for a in adv if str(a["pid"]) not in _benching and str(a["swap_pid"]) not in _benching]
     me_live = live.get(str(g["me"])) or {}
     opp_live = (live.get(str(oid)) or {}) if oid else {}
@@ -1139,16 +1139,17 @@ def _command(ctx, g, merged: bool = False) -> None:
                      "title": f'{a["name"]} — {a["status"]}'
                      + (f' <span class="ws-fnt">({a["detail"]})</span>' if a["detail"] else ""),
                      "detail": body, "num": num, "lab": lab})
-    for m in [x for x in lc["moves"] if not (_locked(x["out"]) or _locked(x["in"]))][:3]:
-        _in, _out = reg.meta(m["in"]), reg.meta(m["out"])
+    for m in [x for x in lc["moves"] if not any(_locked(q) for q in WV.move_pids(x))][:3]:
+        _w = WV.move_words(m, reg)
         _v = ECR.verdict((g.get("ecr") or {}).get(str(m["out"])),
                          (g.get("ecr") or {}).get(str(m["in"])))
         _panel_note = {"against": " The expert panel sees it the other way.",
                  "split": " The panel is split — call it a coin flip."}.get(_v, "")
         acts.append({"kind": "lineup", "weight": float(m["gain"]), "tone": "warn", "icon": "↑",
-                     "title": f'Start {_in.name}, bench {_out.name}',
-                     "detail": f'Worth <b>+{m["gain"]}</b> to your total this week.{_panel_note}',
-                     "num": f'+{m["gain"]}', "lab": "points"})
+                     "title": _w["title"],
+                     "detail": f'Worth <b>{m["gain"]:+.1f}</b> to your total this week.{_panel_note}'
+                               + (f' {_esc_(_w["also"])}.' if _w["also"] else ""),
+                     "num": f'{m["gain"]:+.1f}', "lab": "points"})
     # Where each starter SITS. Same nine men, but the early kickoff goes in the
     # rigid slot so the flex is still open when Sunday's inactives land.
     for a in adv[:3]:
@@ -1268,7 +1269,7 @@ def _command(ctx, g, merged: bool = False) -> None:
                     else '<div class="ws-h">Best available lineup</div>',
                     unsafe_allow_html=True)
         _risky = {str(a["pid"]): a for a in avail["at_risk"] if a.get("pid")}
-        _moves = {str(m["out"]): m for m in lc["moves"]}
+        _moves = {str(m["out"]): m for m in lc["moves"] if m["out"]}
         _reseat = {str(a["pid"]): a["to_slot"] for a in adv}
         _reseat.update({str(a["swap_pid"]): a["swap_to"] for a in adv})
         _pp = me_live.get("players") or {}
@@ -1308,7 +1309,7 @@ def _command(ctx, g, merged: bool = False) -> None:
     # The full slot-by-slot table, with the expert panel, for when he wants the
     # detail rather than the shape. Nothing was removed — it was demoted.
     with st.expander("Slot by slot, with the expert panel"):
-        bench_now = {m["out"]: m for m in lc["moves"]}
+        bench_now = {m["out"]: m for m in lc["moves"] if m["out"]}
         ecr = g.get("ecr") or {}
         rows = []
         for slot, pid in lc["current"]:
@@ -1369,7 +1370,7 @@ def _open_moves(lc: dict, reg, games: dict) -> dict:
         return lc
     def locked(pid):
         return GT.status(WV.game_of(reg, games, pid)) in ("in", "post")
-    keep = [m for m in lc["moves"] if not (locked(m["out"]) or locked(m["in"]))]
+    keep = [m for m in lc["moves"] if not any(locked(q) for q in WV.move_pids(m))]
     if len(keep) == len(lc["moves"]):
         return lc
     return dict(lc, moves=keep, gain=round(sum(float(m.get("gain") or 0) for m in keep), 1),
@@ -2057,6 +2058,8 @@ def _lineup(ctx, g, into=None) -> None:
             out_pid, g_ = _gain_of.get(new, (None, None))
             if out_pid:
                 sub += f' · for {reg.meta(out_pid).name.split()[-1]}, who sits'
+            elif g_ is not None:
+                sub += " · fills a spot you have empty"
             if g_ is not None:
                 gain = f"{g_:+.1f}"
         elif new != pid and _pos_of.get(new) != slot:
@@ -2109,8 +2112,17 @@ def _lineup(ctx, g, into=None) -> None:
             pairs.append((pid, slot, new))
     steps = []
     for m in lc["moves"]:
-        steps.append(f'Bench <b>{reg.meta(m["out"]).name}</b>, start <b>{reg.meta(m["in"]).name}</b> '
-                     f'<em>· lineup change · {float(m["gain"]):+.1f}</em>')
+        _in, _g = reg.meta(m["in"]).name, f'<em>· {float(m["gain"]):+.1f}</em>'
+        if not m.get("reseat"):
+            steps.append((f'Bench <b>{reg.meta(m["out"]).name}</b>, start <b>{_in}</b> ' if m["out"] else
+                          f'Put <b>{_in}</b> in the empty {m.get("slot") or "spot"} ') + _g)
+            continue
+        # a change that needs starters to shift: open the slot, shift, then fill
+        if m["out"]:
+            steps.append(f'Bench <b>{reg.meta(m["out"]).name}</b>')
+        for q, a_, b_ in reversed(m["reseat"]):
+            steps.append(f'Move <b>{reg.meta(q).name}</b> from {a_} to {b_}')
+        steps.append(f'Put <b>{_in}</b> in at {m.get("slot")} ' + _g)
     seen = set()
     for pid, slot, new in pairs:
         if new in seen or pid in seen:
@@ -2138,12 +2150,13 @@ def _lineup(ctx, g, into=None) -> None:
                                               "The nine you have set are the nine to play.", "0", "moves"),
                                 unsafe_allow_html=True)
                 for m in lc["moves"]:
-                    _in, _out = reg.meta(m["in"]), reg.meta(m["out"])
-                    vs = _panel_verdicts(pn, m["out"], m["in"])
+                    _w = WV.move_words(m, reg)
+                    vs = _panel_verdicts(pn, m["out"], m["in"]) if m["out"] else []
                     st.markdown(C.action_html("go" if float(m["gain"]) >= 0 else "warn", "↑",
-                                              f'Start {_in.name}, bench {_out.name}',
+                                              _w["title"],
                                               f'Worth <b>{float(m["gain"]):+.1f}</b> this week on the blended projection. '
-                                              + (_verdict_chips(vs) if vs else "No panel ranks both."),
+                                              + (_verdict_chips(vs) if vs else "No panel ranks both." if m["out"] else
+                                                 "The spot scores nothing as it stands."),
                                               f'{float(m["gain"]):+.1f}', "points"), unsafe_allow_html=True)
             with c2:
                 st.markdown('<div class="ws-h">Seat by kickoff</div>', unsafe_allow_html=True)

@@ -37,3 +37,11 @@ def test_an_open_swap_is_offered_with_its_lock_time(monkeypatch):
 def test_a_claim_is_due_at_the_next_wednesday_run():
     ts = WP._next_waivers_ts(time.mktime((2026, 10, 4, 12, 0, 0, 0, 0, -1)))   # a Sunday
     assert time.gmtime(ts).tm_wday == 2 and time.gmtime(ts).tm_hour == 7       # Wed 07:00 UTC
+
+
+def test_an_empty_slot_is_filled_not_swapped(monkeypatch):
+    now = time.time()
+    _games(monkeypatch, {"allgeier": now + 7200})
+    out = {"moves": [{"out": None, "in": "allgeier", "slot": "FLEX", "reseat": [], "gain": 11.9}], "injury_rows": []}
+    it = WP._inbox(out, Reg(), {}, 16, {"label": "B&B", "league_id": "1"}, started=False)[0]
+    assert it["title"] == "Start Pallgeier" and it["detail"] == "in your empty FLEX" and it["pid"] == "allgeier"

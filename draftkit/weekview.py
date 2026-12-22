@@ -86,6 +86,33 @@ def slot_advice(current, registry, games: dict) -> List[dict]:
     return out
 
 
+def move_pids(m: dict) -> list:
+    """Everyone a lineup change touches: in, out (if anyone) and any starter who
+    shifts for it. One locked man locks the whole change."""
+    return [p for p in (m.get("out"), m["in"], *(r[0] for r in m.get("reseat") or [])) if p]
+
+
+def move_words(m: dict, registry) -> dict:
+    """One lineup change in words, true to what the platform will let him do.
+
+    {title, over, also} — "Start Swift, bench Tucker" / "over Sean Tucker", or
+    for an empty slot "Start Allgeier in your empty FLEX" / "in your empty FLEX".
+    `also` names the starters who have to shift for it to be legal, "" when it is
+    a straight swap: "Egbuka moves from FLEX to WR".
+    """
+    def nm(p):
+        try:
+            return registry.meta(p).name
+        except Exception:  # noqa: BLE001
+            return str(p)
+    who, slot = nm(m["in"]), m.get("slot") or "lineup"
+    also = " and ".join(f"{nm(p)} moves from {a} to {b}" for p, a, b in m.get("reseat") or [])
+    if not m.get("out"):
+        where = "an empty lineup spot" if also else f"your empty {slot}"
+        return {"title": f"Start {who} in {where}", "over": f"in {where}", "also": also}
+    return {"title": f"Start {who}, bench {nm(m['out'])}", "over": f"over {nm(m['out'])}", "also": also}
+
+
 # ------------------------------------------------------------- still to play
 def played_state(current, registry, games: dict, live: Optional[dict] = None) -> dict:
     """{pre: [pids], live: [pids], done: [pids], bye: [pids], n: int} for a set

@@ -19,8 +19,18 @@ _FLEX_OK = {"RB", "WR", "TE"}
 _SUPERFLEX_OK = {"QB", "RB", "WR", "TE"}
 
 
+# The defense goes by three names (Sleeper's DEF, our DST, ESPN's D/ST).
+_DST = {"DST", "DEF", "D/ST"}
+# Every position a lineup can start. K and D/ST belong here: leaving them out of
+# the optimiser made every kicker and defense look like a man it wanted benched,
+# which is how Home came to say "start an RB over your kicker".
+_STARTABLE = _SUPERFLEX_OK | {"K"} | _DST
+
+
 def slot_accepts(slot: str, pos: str) -> bool:
     s = (slot or "").upper()
+    if s in _DST:
+        return (pos or "").upper() in _DST
     if s in ("FLEX", "W/R/T", "WRT", "REC_FLEX"):
         return pos in _FLEX_OK
     if s in ("SUPER_FLEX", "SUPERFLEX", "SFLEX", "OP", "Q/W/R/T"):
@@ -56,7 +66,15 @@ def _best_assignment(slots: List[str], cands: List[tuple], registry) -> Dict[int
     slot only ever considers the best few players it can legally take. That keeps
     the search tiny while still being exact for real rosters — the alternative,
     filling greedily in projection order, systematically misuses FLEX."""
-    order = sorted(range(len(slots)),
+    # Kickers and defenses compete with nobody: best man in, no search. (Inside
+    # it, a second kicker would double the work of every lineup in the app.)
+    solo: Dict[int, str] = {}
+    for i, slot in enumerate(slots):
+        if (slot or "").upper() == "K" or (slot or "").upper() in _DST:
+            left = [(pts, pid) for pid, pts, pos in cands if slot_accepts(slot, pos) and pid not in solo.values()]
+            if left:
+                solo[i] = max(left)[1]
+    order = sorted((i for i, s in enumerate(slots) if (s or "").upper() != "K" and (s or "").upper() not in _DST),
                    key=lambda i: sum(1 for _, _, pos in cands if slot_accepts(slots[i], pos)))
     best: Dict[int, str] = {}
     best_total = -1.0
@@ -82,7 +100,7 @@ def _best_assignment(slots: List[str], cands: List[tuple], registry) -> Dict[int
             chosen.pop(i, None)
 
     walk(0, set(), {}, 0.0)
-    return best
+    return {**best, **solo}
 
 
 def optimize(roster_pids, starters, slots, projections, registry, byes=None,
@@ -96,7 +114,7 @@ def optimize(roster_pids, starters, slots, projections, registry, byes=None,
         except Exception:  # noqa: BLE001
             continue
         pos = (pm.position or "").upper()
-        if pos not in _SUPERFLEX_OK:
+        if pos not in _STARTABLE:
             continue
         cands.append((str(pid), float(projections.get(str(pid), 0.0) or 0.0), pos))
 
@@ -138,6 +156,106 @@ def optimize(roster_pids, starters, slots, projections, registry, byes=None,
             lu.problems.append(f"{len(moved)} change{'s' if len(moved) != 1 else ''} "
                                f"worth +{lu.gain:.1f}")
     return lu
+
+
+# ---------------------------------------------------------------- the swaps
+def _path_in(seats: Dict[int, Optional[str]], slots: List[str], pid: str, pos_of, free: set,
+             avoid: set) -> Optional[List[tuple]]:
+    """How `pid` gets into the lineup when only the slots in `free` are open:
+    [(player, slot index he takes), ...], himself first, the last one taking the
+    open slot. One entry is a straight swap; more means starters shift along.
+    None when no legal chain exists. Shortest chain wins."""
+    from collections import deque
+    pid = str(pid)
+    came: Dict[int, tuple] = {}
+    q = deque([(pid, None)])
+    while q:
+        who, via = q.popleft()
+        for i, slot in enumerate(slots):
+            if i in came or not slot_accepts(slot, pos_of(who)):
+                continue
+            came[i] = (who, via)
+            if i in free:
+                out, j = [], i
+                while j is not None:
+                    w, prev = came[j]
+                    out.append((w, j))
+                    j = prev
+                return out[::-1]
+            sitting = seats.get(i)
+            if sitting and sitting not in avoid:
+                q.append((sitting, i))
+    return None
+
+
+def swap_moves(current, optimal_pids, slots: List[str], pos_of) -> List[dict]:
+    """The changes that turn the set lineup into the best one, each one something
+    the platform will actually let you do.
+
+    `current` is [(slot, pid or None)] as set; `optimal_pids` the men who should
+    start; `pos_of(pid)` a position. Returns [{out, in, slot, reseat}]:
+
+      out     the man who sits, or None when the start fills an EMPTY slot
+      in      the man who starts, and `slot` the slot he goes into
+      reseat  [(pid, from_slot, to_slot)] — starters who have to shift for it to
+              be legal; empty for a straight one-for-one
+
+    Benched and started men used to be paired in list order, which will happily
+    pair a running back with a kicker. Here a pair must be legal: same position
+    first, then any slot that takes him, then a chain through men already
+    starting. Each change stands on its own, so any one can be made alone.
+    """
+    seats: Dict[int, Optional[str]] = {i: (str(p) if p else None) for i, (_s, p) in enumerate(current)}
+    want = [str(p) for p in optimal_pids if p]
+    now = {p for p in seats.values() if p}
+    ins = [p for p in want if p not in now]
+    free = {i for i, p in seats.items() if p is None or p not in set(want)}
+    if not ins or not free:
+        return []
+
+    # 1 · straight swaps, by augmenting matching: same position, then any slot he fits
+    taken: Dict[int, str] = {}
+
+    def fits(i, p, same):
+        o = seats[i]
+        return slot_accepts(slots[i], pos_of(p)) and (not same or (o and pos_of(o) == pos_of(p)))
+
+    def seat(p, same, seen):
+        for i in sorted(free, key=lambda i_: seats[i_] is None):
+            if i in seen or not fits(i, p, same):
+                continue
+            seen.add(i)
+            if i not in taken or seat(taken[i], same, seen):
+                taken[i] = p
+                return True
+        return False
+    for same in (True, False):
+        for p in ins:
+            if p not in taken.values():
+                seat(p, same, set())
+    moves = [{"out": seats[i], "in": p, "slot": slots[i], "reseat": []} for i, p in sorted(taken.items())]
+    for i, p in taken.items():
+        seats[i] = p
+        free.discard(i)
+
+    # 2 · whoever is left gets in by starters shifting along
+    fresh = set(taken.values())
+    for p in ins:
+        if p in taken.values():
+            continue
+        path = (_path_in(seats, slots, p, pos_of, free, avoid=fresh)
+                or _path_in(seats, slots, p, pos_of, free, avoid=set()))
+        if not path:
+            continue                    # nothing legal: say nothing rather than something untrue
+        end = path[-1][1]
+        was = {q: i for i, q in seats.items() if q}
+        moves.append({"out": seats[end], "in": p, "slot": slots[path[0][1]],
+                      "reseat": [(q, slots[was[q]], slots[i]) for q, i in path[1:]]})
+        for q, i in path:
+            seats[i] = q
+        free.discard(end)
+        fresh.add(p)
+    return moves
 
 
 # ------------------------------------------------------------- slot placement

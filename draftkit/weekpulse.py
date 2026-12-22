@@ -187,13 +187,14 @@ def pulse(preset: dict, registry, week: int, byes: Optional[dict] = None) -> dic
         # kicked off it's locked, and counting it showed "2 changes · +81.8"
         # in the middle of Sunday for moves nobody could make
         def _open(m):
-            return all(GT.status(WV.game_of(registry, games, x)) not in ("in", "post") for x in (m["out"], m["in"]))
+            return all(GT.status(WV.game_of(registry, games, x)) not in ("in", "post")
+                       for x in WV.move_pids(m))
         _moves = [m for m in lc["moves"] if _open(m)] if games else lc["moves"]
         if len(_moves) != len(lc["moves"]):
             lc = dict(lc, moves=_moves, gain=round(sum(float(m.get("gain") or 0) for m in _moves), 1))
         out["moves"] = lc["moves"]
         adv = WV.slot_advice(cur, registry, games) if lc["have_current"] else []
-        _benching = {str(m["out"]) for m in lc["moves"]}
+        _benching = {str(x) for m in lc["moves"] for x in WV.move_pids(m) if x != m["in"]}
         adv = [a for a in adv if str(a["pid"]) not in _benching and str(a["swap_pid"]) not in _benching]
         out["slot_moves"] = adv
         if lc["moves"]:
@@ -429,22 +430,28 @@ def _inbox(out: dict, registry, games: dict, week: int, preset: dict, started: b
     risky = {str(a["pid"]): a for a in (out.get("injury_rows") or [])}
     seen = set()
     for m in (out.get("moves") or [])[:3]:
-        o, i = str(m["out"]), str(m["in"])
-        k = min(x for x in (kick(o), kick(i)) if x) if (kick(o) or kick(i)) else 0.0
-        if (k and k < now) or not (_pre(o) and _pre(i)):
+        o, i = (str(m["out"]) if m.get("out") else None), str(m["in"])
+        involved = WV.move_pids(m)
+        ks = [x for x in map(kick, involved) if x]
+        k = min(ks) if ks else 0.0
+        if (k and k < now) or not all(_pre(x) for x in involved):
             continue                              # already locked: nothing to do
-        name_o, name_i = registry.meta(o).name, registry.meta(i).name
+        w = WV.move_words(m, registry)
         # a man on bye is being benched for the bye, not for his designation
-        inj = risky.get(o) if kick(o) not in (0.0, float("inf")) else None
+        inj = risky.get(o) if o and kick(o) not in (0.0, float("inf")) else None
+        face = o if inj else i                    # the card shows the man it is about
         items.append({
-            "kind": "LOCK" if inj else "LINEUP", "league": lg, "pid": o,
-            "team": (registry.meta(o).team or ""),
-            "title": f"{name_o} is {inj['status'].lower()}" if inj else f"Start {name_i}",
-            "detail": (f"start {name_i} instead" if inj else f"over {name_o}"),
+            "kind": "LOCK" if inj else "LINEUP", "league": lg, "pid": face,
+            "team": (registry.meta(face).team or ""),
+            "title": f"{registry.meta(o).name} is {inj['status'].lower()}" if inj
+            else f"Start {registry.meta(i).name}",
+            "detail": (f"start {registry.meta(i).name} instead" if inj else w["over"])
+            + (f"; {w['also']}" if w["also"] else ""),
             "gain": float(m.get("gain") or 0), "ts": k, "when": when_label(k),
-            "nav": "Lineup", "action": "Make the swap",
-            "key": f"{preset.get('league_id')}|move|{o}|{i}|{week}"})
-        seen.add(o)
+            "nav": "Lineup", "action": "See the lineup" if w["also"] else "Make the swap" if o else "Fill the spot",
+            "key": f"{preset.get('league_id')}|move|{o or 'empty'}|{i}|{week}"})
+        if o:
+            seen.add(o)
     for pid, a in risky.items():
         if pid in seen:
             continue
@@ -454,7 +461,8 @@ def _inbox(out: dict, registry, games: dict, week: int, preset: dict, started: b
         items.append({
             "kind": "LOCK", "league": lg, "pid": pid, "team": a.get("team") or "",
             "title": f"{a['name']} is {str(a['status']).lower()}",
-            "detail": "nobody on your bench does better — the wire might",
+            "detail": (f"{a['replacement']} covers if he sits" if a.get("replacement")
+                       else f"nobody on your bench can cover {a.get('pos') or 'the spot'}"),
             "gain": -float(a.get("cost_if_out") or 0), "ts": k, "when": when_label(k),
             "nav": "Waivers", "action": "Find a sub",
             "key": f"{preset.get('league_id')}|inj|{pid}|{week}"})

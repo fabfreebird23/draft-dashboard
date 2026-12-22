@@ -182,30 +182,29 @@ def lineup_check(pids, slots, proj: dict, registry, byes=None, week=None,
     changes, and telling him to make five moves when only one alters who plays would
     burn the screen's credibility on noise.
     """
-    lu = LU.optimize(_playable(pids, registry), None, slots, proj, registry, byes=byes, week=week)
+    have_current = bool(current)
+    cur = ([(sl, (str(p) if str(p) not in ("0", "None", "") else None))
+            for sl, p in zip(slots, list(current or []))] if have_current else [])
+    cur_set = {p for _s, p in cur if p}
+    # A tie goes to the man already starting: two kickers nobody projects are not
+    # a move. The nudge only ever breaks ties; every total below is the real one.
+    tied = {**proj, **{p: float(proj.get(p) or 0.0) + 1e-6 for p in cur_set}} if cur_set else proj
+    lu = LU.optimize(_playable(pids, registry), None, slots, tied, registry, byes=byes, week=week)
     opt = [(getattr(s, "slot", ""), getattr(s, "pid", None)) for s in (getattr(lu, "spots", []) or [])]
     opt_total, opt_sd = team_distribution(pids, slots, proj, registry, byes, week)
-
-    have_current = bool(current)
-    cur = [(sl, (str(p) if str(p) not in ("0", "None", "") else None))
-           for sl, p in zip(slots, list(current or []))] if have_current else list(opt)
+    if not have_current:
+        cur = list(opt)
     cur_total = sum(float(proj.get(str(p)) or 0.0) for _s, p in cur if p)
 
-    cur_set = {p for _s, p in cur if p}
-    opt_set = {str(p) for _s, p in opt if p}
-    to_start = [p for p in (str(x) for _s, x in opt if x) if p not in cur_set]
-    to_bench = [p for _s, p in cur if p and p not in opt_set]
-
-    # Pair each benching with the start it pays for, cheapest pairing first, so the
-    # per-move gain adds up to the total instead of double counting.
-    moves, running = [], list(cur_set)
-    for out_p, in_p in zip(to_bench, to_start):
-        before = fast_score(running, slots, proj, registry)
-        after_set = [x for x in running if x != out_p] + [in_p]
-        gain = fast_score(after_set, slots, proj, registry) - before
-        moves.append({"out": out_p, "in": in_p, "gain": round(gain, 1),
-                      "out_pos": _pos(registry, out_p), "in_pos": _pos(registry, in_p)})
-        running = after_set
+    # Each change is legal on its own (lineup.swap_moves), so its worth is simply
+    # the man in minus the man out, and the changes add up to the whole gain.
+    moves = []
+    if have_current:
+        for m in LU.swap_moves(cur, [p for _s, p in opt if p], [s for s, _p in cur],
+                               lambda p: _pos(registry, p)):
+            gain = float(proj.get(m["in"]) or 0.0) - float(proj.get(str(m["out"])) or 0.0 if m["out"] else 0.0)
+            moves.append({**m, "gain": round(gain, 1), "in_pos": _pos(registry, m["in"]),
+                          "out_pos": _pos(registry, m["out"]) if m["out"] else ""})
     moves.sort(key=lambda m: -m["gain"])
 
     started = {str(p) for _s, p in (cur if have_current else opt) if p}
@@ -1202,22 +1201,31 @@ def availability_report(pids, slots, proj, registry, *, byes=None, week=None,
     cur_total = sum(float(proj.get(p) or 0.0) for p in start_list)
     risky_ids = {r["pid"] for r in at_risk}
 
-    def _best_replacement(out_pid):
-        """Best eligible bench player, preferring one who is himself healthy.
+    seats = {i: (p if p not in ("0", "", "None") else None)
+             for i, p in enumerate(str(x) for x in (starters or []))}
+    start_slots = list(slots or [])[:len(seats)]
+    # A bench man the lineup already needs elsewhere can't also be the cover —
+    # unless this is the very man he comes in for.
+    spoken_for = {}
+    if at_risk and start_list:
+        for m in lineup_check(pids, slots, proj, registry, byes, week, current=starters)["moves"]:
+            spoken_for[m["in"]] = m["out"]
 
-        The first cut happily nominated another Questionable player as the cover
-        for a Questionable starter — advice that solves nothing."""
-        out_pos = _pos(registry, out_pid)
+    def _best_replacement(out_pid):
+        """Best bench player who can legally take over when `out_pid` sits, in his
+        slot or by a starter shifting along; one who is himself healthy first.
+
+        It once took anyone a FLEX would take, so a running back "covered" for a
+        quarterback and the cost came out as points gained."""
+        gone = next((i for i, p in seats.items() if p == out_pid), None)
         cands = []
-        for b in pids:
+        for b in _playable(pids, registry):
             b = str(b)
-            if b in start_list or b == out_pid:
+            if b in start_set or gone is None or gone >= len(start_slots):
                 continue
-            if not any(LU.slot_accepts(sl, _pos(registry, b)) for sl, sp in
-                       zip(slots, start_list + [None] * len(slots)) if sp == out_pid or True):
+            if b in spoken_for and spoken_for[b] != out_pid:
                 continue
-            if _pos(registry, b) != out_pos and not any(
-                    LU.slot_accepts("FLEX", _pos(registry, b)) for _ in (1,)):
+            if not LU._path_in({**seats, gone: None}, start_slots, b, lambda q: _pos(registry, q), {gone}, set()):
                 continue
             av_b = availability(registry.meta(b))
             cands.append((av_b["severity"] >= 2, -float(proj.get(b) or 0.0), b))
