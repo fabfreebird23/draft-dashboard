@@ -242,28 +242,31 @@ def _inbox(presets, pulses, on_pick) -> None:
     n = len(items)
     st.markdown(C.hero_html(f"ACROSS {len(grid) or len(presets)} LEAGUES" + (f" · FIRST LOCK {nxt.upper()}" if nxt else ""),
                             str(n), ("thing needs" if n == 1 else "things need") + " you before Sunday"
-                            if n else "Nothing needs you — every lineup is set"),
+                            if n else "Nothing needs you — every lineup is set", short=True),
                 unsafe_allow_html=True)
     for i, it in enumerate(items):
-        st.markdown(C.inbox_item_html(it), unsafe_allow_html=True)
-        with st.container(key=f"ibact_{i}"):
-            a, b = st.columns(2)
-            if a.button(it.get("action") or "Open", key=f"ib_go_{i}", type="primary",
-                        use_container_width=True):
-                preset = by_label.get(it.get("league"))
-                if it.get("kind") == "CLAIM" and preset:
-                    US.add_claim(f'{preset["platform"]}_{preset["league_id"]}',
-                                 {"pid": it.get("pid"), "name": it.get("title"),
-                                  "bid": (it.get("bid") or {}).get("low"),
-                                  "range": it.get("bid"), "gain": it.get("gain"),
-                                  "drop": None})
-                if preset:
-                    st.session_state[f'nav_in_{preset["platform"]}_{preset["league_id"]}'] = \
-                        it.get("nav") or "Command Center"
-                    on_pick(preset)
-            if b.button("Not now", key=f"ib_no_{i}", use_container_width=True):
-                US.dismiss(it["key"])
-                rerun_here()
+        # the CARD is the container, so its buttons are inside it (a markdown div
+        # can't hold a widget: that is what left them hanging off the edge)
+        with st.container(key=f"ibcard_{i}"):
+            st.markdown(C.inbox_item_html(it), unsafe_allow_html=True)
+            with st.container(key=f"ibact_{i}"):
+                a, b = st.columns(2)
+                if a.button(it.get("action") or "Open", key=f"ib_go_{i}", type="primary",
+                            use_container_width=True):
+                    preset = by_label.get(it.get("league"))
+                    if it.get("kind") == "CLAIM" and preset:
+                        US.add_claim(f'{preset["platform"]}_{preset["league_id"]}',
+                                     {"pid": it.get("pid"), "name": it.get("title"),
+                                      "bid": (it.get("bid") or {}).get("low"),
+                                      "range": it.get("bid"), "gain": it.get("gain"),
+                                      "drop": None})
+                    if preset:
+                        st.session_state[f'nav_in_{preset["platform"]}_{preset["league_id"]}'] = \
+                            it.get("nav") or "Command Center"
+                        on_pick(preset)
+                if b.button("Not now", key=f"ib_no_{i}", use_container_width=True):
+                    US.dismiss(it["key"])
+                    rerun_here()
     short = {"The Kreeper League": "Kreeper", "Babies and Boomer": "B&B",
              "Show us your TD's": "TD's"}
     busy = {it.get("league") for it in items}

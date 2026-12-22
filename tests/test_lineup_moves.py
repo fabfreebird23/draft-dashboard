@@ -103,3 +103,24 @@ def test_the_cover_for_a_doubtful_quarterback_is_not_a_running_back():
                               starters=["milton", "bijan"])
     (r,) = a["at_risk"]
     assert r["replacement"] is None and r["cost_if_out"] == pytest.approx(1.8)
+
+
+def test_the_taps_end_at_the_lineup_the_page_draws():
+    # Nabers comes in for McMillan at WR but belongs in the FLEX, so Lamb has to
+    # move too; the steps used to leave that swap out
+    slots = ["RB", "WR", "FLEX", "FLEX"]
+    cur = [("RB", "walker"), ("WR", "mcmillan"), ("FLEX", "lamb"), ("FLEX", "coleman")]
+    after = LU.seats_after(cur, [{"in": "nabers", "out": "mcmillan", "slot": "WR", "reseat": []}])
+    assert after == {0: "walker", 1: "nabers", 2: "lamb", 3: "coleman"}
+    target = {0: "coleman", 1: "lamb", 2: "nabers", 3: "walker"}
+    swaps = LU.tap_swaps(after, target, slots)
+    seats = dict(after)
+    for a, _sa, b, _sb in swaps:
+        i, j = next(k for k, p in seats.items() if p == a), next(k for k, p in seats.items() if p == b)
+        seats[i], seats[j] = b, a
+    assert len(swaps) == 2
+    assert {(slots[i], p) for i, p in seats.items()} == {(slots[i], p) for i, p in target.items()}
+
+
+def test_two_backs_trading_rb_slots_is_not_a_swap():
+    assert LU.tap_swaps({0: "a", 1: "b"}, {0: "b", 1: "a"}, ["RB", "RB"]) == []

@@ -258,6 +258,45 @@ def swap_moves(current, optimal_pids, slots: List[str], pos_of) -> List[dict]:
     return moves
 
 
+def seats_after(current, moves) -> Dict[int, Optional[str]]:
+    """{slot index: pid} once `moves` (from swap_moves) have been made to the set
+    lineup — where everyone sits before any re-seating by kickoff."""
+    seats = {i: (str(p) if p else None) for i, (_s, p) in enumerate(current)}
+    labels = [s for s, _p in current]
+    for m in moves:
+        goes = [(str(m["in"]), None, m.get("slot"))] + [(str(q), a, b) for q, a, b in m.get("reseat") or []]
+        gone = {q for q, _a, _b in goes} | ({str(m["out"])} if m.get("out") else set())
+        for i, p in list(seats.items()):
+            if p in gone:
+                seats[i] = None
+        for q, _a, b in goes:
+            i = next((i for i, p in seats.items() if p is None and labels[i] == b), None)
+            if i is not None:
+                seats[i] = q
+    return seats
+
+
+def tap_swaps(seats: Dict[int, Optional[str]], target: Dict[int, str], slots: List[str]) -> List[tuple]:
+    """The two-man swaps that take `seats` to `target`: [(pid, his slot, other,
+    other's slot)], each naming where the man sits when it is his turn. Two slots
+    with the same label are the same slot, so RB for RB is never a swap."""
+    seats = dict(seats)
+    want: Dict[str, str] = {str(p): slots[i] for i, p in target.items() if p}
+    out: List[tuple] = []
+    for _ in range(len(slots) * 2):
+        i = next((i for i, p in sorted(seats.items()) if p and want.get(p, slots[i]) != slots[i]), None)
+        if i is None:
+            break
+        there = [j for j, q in seats.items() if q and slots[j] == want[seats[i]] and want.get(q, slots[j]) != slots[j]]
+        if not there:
+            break
+        # someone who wants this very slot settles two men with one swap
+        j = next((j for j in there if want[seats[j]] == slots[i]), there[0])
+        out.append((seats[i], slots[i], seats[j], slots[j]))
+        seats[i], seats[j] = seats[j], seats[i]
+    return out
+
+
 # ------------------------------------------------------------- slot placement
 _RIGID = {"QB", "RB", "WR", "TE", "K", "DST", "DEF", "D/ST"}
 

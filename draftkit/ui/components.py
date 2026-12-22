@@ -2692,10 +2692,11 @@ def lottery_html(rows: list, *, weights: list, chase: tuple, season: int) -> str
 
 # ------------------------------------------------------------- tab hero
 def hero_html(kick: str, num, line: str, *, photo=None, grid=None, red: bool = False,
-              tone: str = "red") -> str:
+              tone: str = "red", short: bool = False) -> str:
     """The page's answer as a magazine cover: one big cream number, the
-    sentence it stands for in italics, an optional duotone player and an
-    optional grid of the other numbers that matter. Every tab opens with one."""
+    sentence it stands for, an optional duotone player and an optional grid of
+    the other numbers that matter. Every tab opens with one. `short` sets the
+    number and its sentence on one line, for a page whose list is the point."""
     g = ""
     if grid:
         g = '<div class="bh-grid">' + "".join(
@@ -2710,7 +2711,7 @@ def hero_html(kick: str, num, line: str, *, photo=None, grid=None, red: bool = F
     # Two tones by meaning: red when the page wants you to DO something (a
     # claim, a sale, things to do), ink when it is telling you where you stand.
     tone = "ink" if tone == "ink" else "red"
-    return (f'<div class="bh {tone}{" has-grid" if grid else ""}"><div class="bh-l">'
+    return (f'<div class="bh {tone}{" has-grid" if grid else ""}{" short" if short else ""}"><div class="bh-l">'
             f'<span class="bh-k">{_esc(kick)}</span><b class="bh-n {size}">{_esc(num)}</b>'
             f'<em>{line}</em></div>{g}{ph}</div>')
 

@@ -22,6 +22,7 @@ from .. import (config, ecr as ECR, gametime as GT, inseason, keepers as K, line
                 picks as PK, projections as PJ, schedule as SCH, sleeper_client as api,
                 weekly as W, weekview as WV)
 from . import components as C
+from .icons import delta as _delta, icon
 from .widgets import rerun_here
 from .. import theme as _T
 
@@ -173,9 +174,9 @@ def _note(text: str, where=None) -> None:
     if len(plain) <= 110:
         tgt.markdown(f'<div class="ws-note">{_md_inline(text)}</div>', unsafe_allow_html=True)
         return
-    first = re.split(r"(?<=[.!?—])\s", plain, maxsplit=1)[0].rstrip("—").strip()
-    if len(first) > 84:
-        first = first[:82].rsplit(" ", 1)[0] + "…"
+    # the whole first sentence, however long: a line that stops mid-thought is
+    # a line nobody can use
+    first = re.split(r"(?<=[.!?])\s|\s—\s", plain, maxsplit=1)[0].strip()
     tgt.markdown(f'<details class="ws-why"><summary><span>ⓘ</span>{C._esc(first)}</summary>'
                  f'<div>{_md_inline(text)}</div></details>', unsafe_allow_html=True)
 
@@ -488,7 +489,7 @@ def _link_bar(ctx, tab: str, week: int) -> str:
     plat = "ESPN" if ctx["meta"].platform == "espn" else "Sleeper"
     lab, url = ln[_TAB_LINK.get(tab, "team")]
     return (f'<div class="ws-ext"><a class="on" href="{url}" target="_blank" rel="noopener" '
-            f'title="{lab} on {plat}">{plat} ↗</a></div>')
+            f'title="{lab} on {plat}" aria-label="{lab} on {plat}"><span>{plat}</span>{icon("arrow-up-right")}</a></div>')
 
 
 # ---------------------------------------------------------------------- render
@@ -1008,12 +1009,7 @@ def _command(ctx, g, merged: bool = False) -> None:
 
     # ---- kickoff placement, played state, the clock --------------------
     cur = lc["current"]
-    adv = WV.slot_advice(cur, reg, games) if lc["have_current"] else []
-    # Don't advise re-seating a man the list above tells him to bench — once
-    # that move is made the seat advice is moot, and two rows about the same
-    # player pulling different ways is how a list stops being read.
-    _benching = {str(x) for m in lc["moves"] for x in WV.move_pids(m) if x != m["in"]}
-    adv = [a for a in adv if str(a["pid"]) not in _benching and str(a["swap_pid"]) not in _benching]
+    adv = _seat_plan(lc, reg, games)["adv"] if (lc["have_current"] and games) else []
     me_live = live.get(str(g["me"])) or {}
     opp_live = (live.get(str(oid)) or {}) if oid else {}
     ps = WV.played_state(cur, reg, games, me_live)
@@ -1060,7 +1056,7 @@ def _command(ctx, g, merged: bool = False) -> None:
              (f"worth +{lc['gain']} pts" if lc["moves"] else
               ("nothing on your bench beats a starter" if lc["have_current"]
                else "couldn't read your lineup")), _tone_lineup),
-            ("Slots", (f"{len(adv)} to re-seat" if adv else "By kickoff"),
+            ("Slots", (f"{len(adv)} to re\u2011seat" if adv else "By kickoff"),
              ("earliest kickoffs in rigid slots" if not adv
               else f'{adv[0]["name"].split()[-1]} → {adv[0]["to_slot"]}'),
              "mid" if adv else "up"),
@@ -1375,6 +1371,40 @@ def _open_moves(lc: dict, reg, games: dict) -> dict:
         return lc
     return dict(lc, moves=keep, gain=round(sum(float(m.get("gain") or 0) for m in keep), 1),
                 locked_moves=len(lc["moves"]) - len(keep))
+
+
+def _seat_plan(lc: dict, reg, games: dict) -> dict:
+    """Where everyone ends up, and the taps that get them there — one answer for
+    the hero's count, the to-do list, the lineup and the numbered steps, which
+    used to say 2, 2, 5 and 2 about the same lineup.
+
+    {chosen, seated: {slot index: pid}, adv: [weekview.slot_advice rows]}"""
+    cur = lc["current"]
+    slots = [s for s, _p in cur]
+    # The set to start: the optimiser's. Then SEAT it by kickoff.
+    chosen = {i: str(p) for i, (_s, p) in enumerate(lc["optimal"]) if p}
+    # A slot the optimiser leaves EMPTY while the platform has a man in it (one
+    # ruled out with nobody to cover, say) keeps that man: "bench him for nobody"
+    # is not advice.
+    used = set(chosen.values())
+    for i, (_s, p) in enumerate(cur):
+        if i not in chosen and p and str(p) not in used:
+            chosen[i] = str(p)
+            used.add(str(p))
+    cur_idx = {str(p): i for i, (_s, p) in enumerate(cur) if p}
+    seated = (LU.place_by_kickoff(chosen, slots, reg, WV.kickoff_of(reg, games), current=cur_idx)
+              if games else chosen)
+    adv = []
+    for p, sp, q, sq in LU.tap_swaps(LU.seats_after(cur, lc["moves"]), seated, slots):
+        gp, gq = WV.game_of(reg, games, p), WV.game_of(reg, games, q)
+        if GT.status(gp) != "pre" or GT.status(gq) != "pre":
+            continue                                  # kicked off: locked where he is
+        if GT.kickoff_ts(gp) > GT.kickoff_ts(gq):     # tell it from the man who plays first
+            p, sp, gp, q, sq, gq = q, sq, gq, p, sp, gp
+        adv.append({"pid": p, "from_slot": sp, "to_slot": sq, "swap_pid": q, "swap_from": sq, "swap_to": sp,
+                    "name": reg.meta(p).name, "swap_name": reg.meta(q).name,
+                    "day": GT.day_label(gp), "swap_day": GT.day_label(gq)})
+    return {"chosen": chosen, "seated": seated, "adv": adv}
 
 
 def _dpc(ps: dict) -> str:
@@ -1969,20 +1999,9 @@ def _lineup(ctx, g, into=None) -> None:
         _wx = {}
     cur = lc["current"]
     slots = [s for s, _p in cur]
-    # The set to start: the optimiser's. Then SEAT it by kickoff.
-    chosen = {i: str(p) for i, (_s, p) in enumerate(lc["optimal"]) if p}
-    # A slot the optimiser leaves EMPTY while the platform has a man in it
-    # (a defense with no projection, say) keeps that man: "bench him for
-    # nobody" is not advice. Sleeper-projection gaps are at K and D/ST.
-    _used = set(chosen.values())
-    for i, (_s, p) in enumerate(cur):
-        if i not in chosen and p and str(p) not in _used:
-            chosen[i] = str(p)
-            _used.add(str(p))
+    plan = _seat_plan(lc, reg, games)
+    chosen, seated, adv = plan["chosen"], plan["seated"], plan["adv"]
     opt_pids = list(chosen.values())
-    _cur_idx = {str(p): i for i, (_s, p) in enumerate(cur) if p}
-    seated = (LU.place_by_kickoff(chosen, slots, reg, WV.kickoff_of(reg, games), current=_cur_idx)
-              if games else chosen)
     # men the current lineup benches / starts
     cur_set = {p for _s, p in cur if p}
     opt_set = set(opt_pids)
@@ -1993,14 +2012,7 @@ def _lineup(ctx, g, into=None) -> None:
             _pos_of[p] = s
     # the slot each man ends up in
     end_slot = {pid: slots[i] for i, pid in seated.items()}
-    # a re-seat: the same man, moved to a different slot so a later game holds the flex
-    n_reseat = 0
-    for i, (slot, pid) in enumerate(cur):
-        new = seated.get(i)
-        if new and new not in ins and new != pid and _pos_of.get(new) != slot:
-            n_reseat += 1
-
-    n_moves, n_seat = len(lc["moves"]), n_reseat
+    n_moves, n_seat = len(lc["moves"]), len(adv)
     _plat = "ESPN" if ctx["meta"].platform == "espn" else "Sleeper"
     # the lead: what to do, as a sentence; the calendar rides in the kicker
     _day = re.sub(r"<[^>]+>", "", _day_line(g, cur, reg)).strip()
@@ -2064,7 +2076,11 @@ def _lineup(ctx, g, into=None) -> None:
                 gain = f"{g_:+.1f}"
         elif new != pid and _pos_of.get(new) != slot:
             state = "mv"
-            sub += f' · from {_pos_of.get(new, "bench")}, so the later game holds the {slot}'
+            # which half of the swap he is: the early man frees the flex, the late one holds it
+            sub += f' · moves from {_pos_of.get(new, "the bench")}' + (
+                ", plays later so he holds it" if (slot or "").upper() not in LU._RIGID else
+                f", plays first so {_pos_of.get(new)} stays open" if (_pos_of.get(new) or "").upper() not in LU._RIGID
+                else "")
         one.append({"slot": slot, "name": pm.name, "sub": sub, "pid": _photo_of(new),
                     "pts": float(g["proj"].get(str(new), 0) or 0),
                     "state": state, "gain": gain})
@@ -2083,12 +2099,14 @@ def _lineup(ctx, g, into=None) -> None:
                 + (f' · <b class="xl-q">{_esc_(_st[:4].upper())}</b>' if _st else "")
                 + ((" · " + _usage_tag(us.get(str(q)))) if _usage_tag(us.get(str(q))) else ""))
     _bench = [(reg.meta(q).name, _bsub(q), v, _photo_of(q)) for v, q in sorted(_bench, reverse=True)[:7]]
+    # The bench sits under the to-do list, where the left column otherwise ends
+    # half a screen above the right one. On a phone the columns stack and that
+    # would put the bench before the lineup it is the bench of, so there it is
+    # drawn after the lineup instead (theme: .bn-wide / .bn-narrow).
     if into is None:
         c_l, c_b = st.columns([1.55, 1])
     else:
-        # both in the right-hand column: on a phone the columns stack, and the
-        # bench must not come before the lineup it is the bench of
-        c_l = c_b = into[1]
+        c_b, c_l = into
     with c_l:
         st.markdown(C.lineup_one_html(one, head=_head, hot=bool(n_moves or n_seat))
                     .replace('</span></div>', f'</span><span class="xl-hs">{_sub_head}</span></div>', 1)
@@ -2099,17 +2117,11 @@ def _lineup(ctx, g, into=None) -> None:
                         [q for q in map(str, g["mine"]) if q not in set(map(str, seated.values()))])
         except Exception:  # noqa: BLE001 — advice on top of advice; never the page
             pass
+    _bench_html = '<div class="ws-h">Bench</div>' + C.bench_list_html(_bench)
     with c_b:
-        st.markdown(f'<div class="ws-h"{" style=margin-top:12px" if into else ""}>Bench</div>'
-                    + C.bench_list_html(_bench), unsafe_allow_html=True)
+        st.markdown(f'<div class="{"bn-wide" if into else ""}">{_bench_html}</div>', unsafe_allow_html=True)
 
     # ---- the taps, in order -------------------------------------------------
-    pairs = []
-    for i, (slot, pid) in enumerate(cur):
-        new = seated.get(i)
-        if (new and pid and new != pid and new not in ins and pid not in outs
-                and _pos_of.get(new) != slot):
-            pairs.append((pid, slot, new))
     steps = []
     for m in lc["moves"]:
         _in, _g = reg.meta(m["in"]).name, f'<em>· {float(m["gain"]):+.1f}</em>'
@@ -2123,18 +2135,17 @@ def _lineup(ctx, g, into=None) -> None:
         for q, a_, b_ in reversed(m["reseat"]):
             steps.append(f'Move <b>{reg.meta(q).name}</b> from {a_} to {b_}')
         steps.append(f'Put <b>{_in}</b> in at {m.get("slot")} ' + _g)
-    seen = set()
-    for pid, slot, new in pairs:
-        if new in seen or pid in seen:
-            continue
-        seen.update({pid, new})
-        steps.append(f'Swap <b>{reg.meta(new).name}</b> ({_pos_of.get(new, "?")}) with '
-                     f'<b>{reg.meta(pid).name}</b> ({slot}) <em>· tap one, then the other</em>')
-    if steps:
-        st.markdown(C.steps_html(f"On {_plat}, in this order", steps), unsafe_allow_html=True)
-        _note(f"{_plat} swaps two players when you tap them in turn, so every re-seat is written "
-                   "as a pair. Ties in kickoff are not moves. Seating never changes the points, "
-                   "only how much of the week stays open.")
+    for x in adv:
+        steps.append(f'Swap <b>{x["name"]}</b> ({x["from_slot"]}) with <b>{x["swap_name"]}</b> ({x["to_slot"]}) '
+                     f'<em>· tap one, then the other</em>')
+    with c_l:                      # under the lineup they change
+        if steps:
+            st.markdown(C.steps_html(f"On {_plat}, in this order", steps), unsafe_allow_html=True)
+            _note(f"{_plat} swaps two players when you tap them in turn, so every re-seat is written "
+                  "as a pair. Ties in kickoff are not moves. Seating never changes the points, "
+                  "only how much of the week stays open.")
+        if into:
+            st.markdown(f'<div class="bn-narrow">{_bench_html}</div>', unsafe_allow_html=True)
 
     # ---- the rest, folded ------------------------------------------------------
     with st.container(key="drawers"):
@@ -2160,29 +2171,16 @@ def _lineup(ctx, g, into=None) -> None:
                                               f'{float(m["gain"]):+.1f}', "points"), unsafe_allow_html=True)
             with c2:
                 st.markdown('<div class="ws-h">Seat by kickoff</div>', unsafe_allow_html=True)
-                pairs = []
-                for i, (slot, pid) in enumerate(cur):
-                    new = seated.get(i)
-                    if (new and pid and new != pid and new not in ins and pid not in outs
-                            and _pos_of.get(new) != slot):
-                        pairs.append((pid, slot, new))
-                if not pairs:
+                if not adv:
                     st.markdown(C.action_html("go", "✓", "Every flex holds the latest game",
                                               "Earliest kickoffs are already in the rigid slots.", "0", "re-seats"),
                                 unsafe_allow_html=True)
-                seen = set()
-                for pid, slot, new in pairs:
-                    if new in seen or pid in seen:
-                        continue
-                    seen.update({pid, new})
-                    g1, g2 = WV.game_of(reg, games, new), WV.game_of(reg, games, pid)
+                for x in adv:
                     st.markdown(C.action_html(
-                        "info", "⇄", f'{reg.meta(new).name} to {slot}, {reg.meta(pid).name} to {end_slot.get(pid, "FLEX")}',
-                        f'{reg.meta(new).name.split()[-1]} plays <b>{GT.day_label(g1)}</b>; '
-                        f'{reg.meta(pid).name.split()[-1]} not until <b>{GT.day_label(g2)}</b>. Same starters — '
-                        f'the {end_slot.get(pid, "FLEX")} stays open for the later game.',
-                        GT.day_label(g1).split()[0], "first kickoff"), unsafe_allow_html=True)
-
+                        "info", "⇄", f'{x["name"]} to {x["to_slot"]}, {x["swap_name"]} to {x["from_slot"]}',
+                        f'{x["name"].split()[-1]} plays <b>{x["day"]}</b>; {x["swap_name"].split()[-1]} not until '
+                        f'<b>{x["swap_day"]}</b>. Same starters — the {x["from_slot"]} stays open for the later game.',
+                        x["day"].split()[0], "first kickoff"), unsafe_allow_html=True)
 
         _ru = _usage(ctx, g)
         _rmine = [q for q in map(str, g["mine"]) if q in _ru]

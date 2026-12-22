@@ -2969,7 +2969,7 @@ table.dr-avail td.a{ text-align:right; color:var(--ink); white-space:nowrap; fon
   border:1px solid var(--mut2); color:#f3ead8; white-space:nowrap; }
 .xl-pill.red{ background:#a52733; border-color:#a52733; }
 .xl-hs{ font-size:12px; color:var(--muted); }
-.xl{ display:grid; grid-template-columns:44px 34px minmax(0,1fr) minmax(60px,170px) 52px 44px; gap:10px; align-items:center;
+.xl{ display:grid; grid-template-columns:44px 34px minmax(0,1fr) minmax(48px,112px) 52px 36px; gap:10px; align-items:center;
   padding:7px 8px; border-bottom:1px solid var(--line); }
 .xl-s{ font-family:'Roboto Mono',monospace; font-size:10px; color:var(--mut2); }
 .xl-f{ width:34px; height:34px; border-radius:50%; object-fit:cover !important; object-position:top !important;
@@ -2980,8 +2980,7 @@ table.dr-avail td.a{ text-align:right; color:var(--ink); white-space:nowrap; fon
 .xl-n b em{ font-style:normal; font-family:'Roboto Mono',monospace; font-size:9px; background:#f3ead8; color:#141314;
   padding:1px 5px; border-radius:4px; margin-left:6px; vertical-align:2px; }
 .xl-n i{ display:block; font-style:normal; font-size:11px; color:var(--mut2); line-height:1.35;
-  /* two lines, not one: a role tag or a weather flag at the end of the line was the part being cut off */
-  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  /* never clamped: the wind, the role and the reason for a move come last, and were the part being cut off */ }
 .xl-n i b.xl-q{ display:inline; font-family:'Roboto Mono',monospace; font-size:10px; font-weight:700; color:#ff6b8a; }
 .xl.in .xl-n i b.xl-q,.xl.mv .xl-n i b.xl-q{ color:#f3ead8; }
 .xl-b{ height:9px; background:var(--panel2); border-radius:99px; overflow:hidden; }
@@ -3336,7 +3335,81 @@ details.ws-why b{ color:var(--ink); font-weight:600; }
 .m3-cf small{ font-family:'Roboto Mono',monospace; font-size:8.5px; letter-spacing:.12em; color:#ffd0dc; margin-top:3px; }
 .np-clk{ align-items:center !important; }
 
+/* ==== Home inbox: one card per thing, its buttons inside it ===============
+   The container is the card. On a wide screen it is one line: who, what it is
+   worth, what to do. On a phone the buttons sit under the words, still inside. */
+[class*="st-key-ibcard_"]{ background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  padding:12px 16px; margin:0; gap:12px !important; }
+[class*="st-key-ibcard_"] .ib-item{ background:none !important; border:0 !important; border-radius:0 !important;
+  padding:0 !important; }
+[class*="st-key-ibcard_"] [data-testid="stMarkdownContainer"]{ margin-bottom:0; }
+[class*="st-key-ibcard_"] [class*="st-key-ibact_"]{ margin:0 !important; }
+[class*="st-key-ibcard_"] [class*="st-key-ibact_"] [data-testid="stHorizontalBlock"]{ flex-wrap:nowrap; gap:8px; }
+@media (min-width:761px){
+  [class*="st-key-ibcard_"]{ flex-direction:row !important; align-items:center; gap:24px !important; }
+  [class*="st-key-ibcard_"] > *{ width:auto !important; min-width:0; flex:0 0 auto; }
+  [class*="st-key-ibcard_"] > *:first-child{ flex:1 1 0; }
+  /* one width, so every gain sits in the same column whatever its button says */
+  [class*="st-key-ibcard_"] [class*="st-key-ibact_"]{ width:216px !important; }
+  [class*="st-key-ibcard_"] [class*="st-key-ibact_"] [data-testid="stHorizontalBlock"]{ justify-content:flex-end; }
+}
 @media (max-width:760px){
+  /* thumb-sized, and lined up with the words rather than the photo */
+  [class*="st-key-ibcard_"] .stButton button{ min-height:40px; }
+  [class*="st-key-ibcard_"] [class*="st-key-ibact_"]{ padding-left:60px; }
+}
+/* the short cover: the number and its sentence on one line */
+.bh.short{ min-height:0; }
+.bh.short .bh-l{ display:grid; grid-template-columns:auto 1fr; align-items:end; column-gap:20px; padding:16px 24px; }
+.bh.short .bh-n{ grid-column:1; grid-row:1 / span 2; margin:0; font-size:88px; line-height:.95; }
+.bh.short .bh-l em{ grid-column:2; grid-row:1; margin:0; align-self:end; }
+.bh.short .bh-k{ grid-column:2; grid-row:2; align-self:end; padding:4px 0 8px; }
+@media (max-width:760px){ .bh.short .bh-l{ padding:12px 16px; column-gap:14px; } .bh.short .bh-n{ font-size:64px; } }
+/* the hero's four numbers never split a word */
+.bh-grid b{ white-space:nowrap; }
+@media (max-width:760px){ .bh-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } .bh-grid b{ font-size:30px; } }
+@media (max-width:760px){
+  .xl{ grid-template-columns:34px 30px minmax(0,1fr) auto !important; }
+  .xl-g{ grid-column:4; margin-top:-4px; } .xl-g:empty{ display:none; }
+}
+/* the bench: under the to-do list on a wide screen, after the lineup on a phone */
+.bn-narrow{ display:none; }
+@media (max-width:760px){ .bn-wide{ display:none; } .bn-narrow{ display:block; } }
+
+/* ==== Header ==============================================================
+   Wide: one row, clear of Streamlit's own menu in the corner. Phone: identity,
+   then the week with the data dots and the menu, then the leagues, each on a
+   row of its own; the tabs and the leagues scroll sideways, and the edge they
+   run off fades so it is plain there is more. */
+[data-testid="stAppDeployButton"]{ display:none !important; }
+.st-key-dr_topbar{ padding-right:3rem !important; width:calc(100% + 1.8rem) !important; max-width:none !important; }
+@media (max-width:760px){
+  .st-key-dr_topbar{ position:static; margin:0 -.55rem 6px !important; padding:8px .55rem 4px !important; width:auto !important; }
+  .st-key-dr_topbar > [data-testid="stLayoutWrapper"], .st-key-dr_topbar > div{ width:100% !important; }
+  .st-key-dr_topbar [data-testid="stHorizontalBlock"]{ display:grid !important; align-items:center;
+    grid-template-columns:minmax(0,1fr) auto 52px; gap:4px 8px !important; }
+  .st-key-dr_topbar [data-testid="stColumn"]{ width:auto !important; min-width:0 !important; flex:none !important; }
+  .st-key-dr_topbar [data-testid="stColumn"]:nth-child(1){ grid-column:1; grid-row:1 / span 2; align-self:start; }
+  .st-key-dr_topbar [data-testid="stColumn"]:nth-child(2){ grid-column:1 / -1; grid-row:3; }
+  .st-key-dr_topbar [data-testid="stColumn"]:nth-child(3){ grid-column:2; grid-row:2; align-self:end; }
+  .st-key-dr_topbar [data-testid="stColumn"]:nth-child(4){ grid-column:3; grid-row:2; align-self:end; }
+  .st-key-dr_topbar .tb-id{ display:grid; grid-template-columns:auto 1fr; gap:0 8px; align-items:center; }
+  .st-key-dr_topbar .tb-id > *{ min-height:28px; display:flex; align-items:center; }
+  .st-key-dr_topbar .bs-mark{ min-height:0 !important; }
+  .st-key-dr_topbar .bs-word em{ margin:0; }
+  .st-key-dr_topbar .tb-wk-in{ grid-column:1 / -1; margin:0; min-height:36px !important; display:block !important; line-height:36px; }
+  .st-key-dr_topbar .tb-pills{ min-height:36px; }
+  .st-key-dr_topbar .st-key-tb_more{ max-width:none; margin:0; }
+  .st-key-dr_topbar .st-key-tb_more button{ min-height:36px; padding:0 !important; }
+  .st-key-tb_league_pick [data-testid="stButtonGroup"]{ -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);
+    mask-image:linear-gradient(90deg,#000 88%,transparent); }
+  .st-key-tb_leagues [data-testid="stButtonGroup"] button{ min-height:40px; }
+  .st-key-tb_leagues [data-testid="stButtonGroup"] button:last-of-type{ margin-right:44px !important; }
+  /* all five tabs fit beside the site link; the link is its arrow alone */
+  .st-key-navbar [data-testid="stHorizontalBlock"]{ gap:4px !important; }
+  .st-key-navbar [class*="st-key-nav_in_"] [data-testid="stButtonGroup"] button{ padding:10px 7px 11px !important; min-height:44px; }
+  .st-key-navbar [class*="st-key-nav_in_"] [data-testid="stButtonGroup"] button p{ font-size:14px !important; letter-spacing:.02em; }
+  .st-key-navbar [class*="st-key-nav_in_"] [data-testid="stButtonGroup"] button[kind="segmented_controlActive"]::after{ left:7px; right:7px; }
 }
 @media (prefers-reduced-motion:reduce){
   .m3-fl .lt, .m3-fl .lb, .m3-pr, .m3-cube{ animation:none !important; }
